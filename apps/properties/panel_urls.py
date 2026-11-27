@@ -1,5 +1,7 @@
 from django.urls import path
 
+from apps.videos.panel_views import GenerateVideoView
+
 from . import panel_views as v
 
 app_name = "panel_properties"
@@ -11,6 +13,7 @@ urlpatterns = [
     path("<int:pk>/editar/", v.PropertyUpdateView.as_view(), name="edit"),
     path("<int:pk>/excluir/", v.PropertyDeleteView.as_view(), name="delete"),
     path("<int:pk>/status/", v.PropertyStatusView.as_view(), name="status"),
+    path("<int:pk>/video/", GenerateVideoView.as_view(), name="generate_video"),
     path("<int:pk>/destaque/", v.PropertyFeatureToggleView.as_view(), name="toggle_featured"),
     path("fotos/<int:pk>/<str:action>/", v.PhotoActionView.as_view(), name="photo_action"),
     path("proprietarios/", v.OwnerListView.as_view(), name="owners"),

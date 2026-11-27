@@ -51,6 +51,22 @@
       </form>
       {% if prop.status == 'pending' and is_admin %}<form method="post" action="{% url 'panel_properties:status' prop.pk %}" class="mt-2">{% csrf_token %}<input type="hidden" name="status" value="published"><button class="btn btn-gold w-100"><i class="bi bi-check2-circle me-1"></i>Aprovar e publicar</button></form>{% endif %}
     </div></div>
+    <div class="card-panel mb-3" id="video"><div class="card-head"><h2><i class="bi bi-camera-reels text-gold me-1"></i>Vídeo automático</h2>
+      {% with av=prop.auto_video %}{% if av %}<span class="status-badge {% if av.is_ready %}status-confirmed{% elif av.status == 'failed' %}status-refused{% else %}status-pending{% endif %}">{{ av.get_status_display }}</span>{% endif %}{% endwith %}</div>
+      <div class="card-body">
+        {% with av=prop.auto_video %}
+        {% if av.is_ready %}
+        <video class="w-100 rounded-3 mb-2" style="aspect-ratio:9/16;background:#000" controls playsinline preload="none" poster="{{ av.poster.url }}" src="{{ av.file.url }}"></video>
+        <p class="small text-muted mb-2">{{ av.photos_used }} fotos • {{ av.duration|floatformat:0 }} s • vertical 720×1280 (Reels, Stories, Status)<br>Textos: {% if av.ai_captions %}<strong>criados por IA</strong>{% else %}gerados pelos dados do imóvel{% endif %} — “{{ av.headline }}”</p>
+        <a class="btn btn-sm btn-outline-navy w-100 mb-2" href="{{ av.file.url }}?download=1"><i class="bi bi-download me-1"></i>Baixar MP4</a>
+        {% elif av.status == 'failed' %}<p class="small text-danger">{{ av.error|truncatechars:200 }}</p>
+        {% else %}<p class="small text-muted">A IA seleciona as melhores fotos do anúncio, escreve os destaques e monta um vídeo vertical com preço, características e contato.</p>{% endif %}
+        {% endwith %}
+        <form method="post" action="{% url 'panel_properties:generate_video' prop.pk %}" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').innerHTML='<span class=&quot;spinner-border spinner-border-sm me-1&quot;></span>Gerando vídeo…'">{% csrf_token %}
+          <button class="btn btn-gold btn-sm w-100"><i class="bi bi-magic me-1"></i>{% if prop.auto_video.is_ready %}Atualizar vídeo{% else %}Gerar vídeo com IA{% endif %}</button>
+        </form>
+      </div>
+    </div>
     <div class="card-panel"><div class="card-body text-center">
       <img src="{% url 'website:property_qr' prop.code %}" alt="QR Code" width="180" height="180">
       <p class="small text-muted mt-2 mb-0">Use em placas, panfletos e vitrines.</p>

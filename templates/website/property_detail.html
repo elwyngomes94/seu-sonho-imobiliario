@@ -51,7 +51,7 @@
   </div>
   <div class="d-flex gap-2 mb-4 flex-wrap">
     <button class="btn btn-sm btn-outline-navy" type="button" data-open-gallery><i class="bi bi-images me-1"></i>Ver as {{ photos|length }} fotos em alta resolução</button>
-    {% if prop.video_embed_url or prop.video_file %}<a class="btn btn-sm btn-outline-navy" href="#video"><i class="bi bi-play-circle me-1"></i>Vídeo</a>{% endif %}
+    {% if prop.video_embed_url or prop.video_file or prop.auto_video.is_ready %}<a class="btn btn-sm btn-outline-navy" href="#video"><i class="bi bi-play-circle me-1"></i>Vídeo</a>{% endif %}
     {% if prop.virtual_tour_url %}<a class="btn btn-sm btn-outline-navy" href="{{ prop.virtual_tour_url }}" target="_blank" rel="noopener"><i class="bi bi-badge-vr me-1"></i>Tour virtual</a>{% endif %}
   </div>
   {% else %}
@@ -82,6 +82,21 @@
         {% for f in features %}<li><i class="bi bi-{{ f.icon|default:'check2' }}"></i>{{ f.name }}</li>{% endfor %}
       </ul>
       {% endif %}
+
+      {% with av=prop.auto_video %}{% if av.is_ready and not prop.video_embed_url and not prop.video_file %}
+      <h2 class="h3 mb-3" id="video">Vídeo do imóvel</h2>
+      <div class="auto-video mb-5">
+        <video controls playsinline preload="none" poster="{{ av.poster.url }}" src="{{ av.file.url }}"></video>
+        <div class="auto-video-info">
+          <span class="eyebrow">Tour rápido</span>
+          <p class="mb-3 text-muted">{{ av.photos_used }} fotos em {{ av.duration|floatformat:0 }} segundos. Ideal para enviar pelo WhatsApp ou compartilhar nos Stories.</p>
+          <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-outline-navy btn-sm" href="{{ av.file.url }}?download=1"><i class="bi bi-download me-1"></i>Baixar vídeo</a>
+            <a class="btn btn-whatsapp btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text={{ share_text|urlquote }}%20{{ SITE_URL|urlquote }}{{ av.file.url|urlquote }}"><i class="bi bi-whatsapp me-1"></i>Enviar</a>
+          </div>
+        </div>
+      </div>
+      {% endif %}{% endwith %}
 
       {% if prop.video_embed_url %}
       <h2 class="h3 mb-3" id="video">Vídeo</h2>
