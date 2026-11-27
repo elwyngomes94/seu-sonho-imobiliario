@@ -1,0 +1,23 @@
+{% extends "panel/base.html" %}
+{% block title %}Visitas{% endblock %}
+{% block content %}
+<div class="page-head"><h1 class="panel-title">Visitas</h1><div class="d-flex gap-2"><a class="btn btn-sm btn-light" href="{% url 'panel_appointments:calendar' %}"><i class="bi bi-calendar3 me-1"></i>Calendário</a><a class="btn btn-sm btn-primary" href="{% url 'panel_appointments:create' %}">Agendar</a></div></div>
+<form class="card-panel mb-3" method="get"><div class="card-body row g-2 align-items-end">
+  <div class="col-md-4"><label class="form-label">Busca</label><input class="form-control form-control-sm" name="q" value="{{ request.GET.q }}" placeholder="Nome, telefone, código"></div>
+  <div class="col-md-3"><label class="form-label">Status</label><select class="form-select form-select-sm" name="status"><option value="">Todos</option>{% for v,l in statuses %}<option value="{{ v }}" {% if request.GET.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><label class="form-label">Período</label><select class="form-select form-select-sm" name="period"><option value="upcoming" {% if period == 'upcoming' %}selected{% endif %}>Próximas</option><option value="past" {% if period == 'past' %}selected{% endif %}>Passadas</option><option value="all" {% if period == 'all' %}selected{% endif %}>Todas</option></select></div>
+  <div class="col-md-2 d-grid"><button class="btn btn-sm btn-outline-navy">Filtrar</button></div>
+</div></form>
+<div class="card-panel"><div class="table-responsive"><table class="table table-panel">
+  <thead><tr><th>Data</th><th>Interessado</th><th>Imóvel</th><th>Corretor</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for a in appointments %}<tr>
+    <td class="text-nowrap"><strong>{{ a.date|date:"d/m/Y" }}</strong> {{ a.time|time:"H:i" }}</td>
+    <td>{{ a.name }}<br><small class="text-muted">{{ a.phone }}</small></td>
+    <td class="small"><a href="{% url 'panel_properties:detail' a.property.pk %}">{{ a.property.code }}</a> — {{ a.property.title|truncatechars:36 }}</td>
+    <td class="small">{{ a.broker|default:"—" }}</td>
+    <td><span class="status-badge status-{{ a.status }}">{{ a.get_status_display }}</span></td>
+    <td class="text-end"><a class="btn btn-sm btn-light" href="{% url 'panel_appointments:detail' a.pk %}">Abrir</a></td>
+  </tr>{% empty %}<tr><td colspan="6" class="text-center text-muted py-5">Nenhuma visita.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% include "includes/pagination.html" %}
+{% endblock %}

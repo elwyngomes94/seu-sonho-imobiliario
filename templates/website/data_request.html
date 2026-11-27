@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Solicitar exclusão de dados — {{ site.company_name }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="section-tight bg-soft">
+  <div class="container" style="max-width:680px">
+    <div class="form-card">
+      <span class="eyebrow">LGPD</span>
+      <h1 class="h2 mt-2">Solicitar exclusão dos meus dados</h1>
+      <p class="text-muted">Informe o nome e o e-mail usados nos atendimentos. Confirmaremos sua identidade antes de executar o pedido.{% if user.is_authenticated %} Como você está logado, também pode usar <a href="{% url 'clients:privacy' %}">Minha conta › Privacidade</a>.{% endif %}</p>
+      <form method="post" novalidate>{% csrf_token %}{% include "includes/form.html" %}<button class="btn btn-primary w-100" type="submit">Enviar solicitação</button></form>
+    </div>
+  </div>
+</section>
+{% endblock %}

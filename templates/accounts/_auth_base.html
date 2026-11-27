@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block whatsapp %}{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+  <div class="container"><div class="auth-card mx-auto"><div class="form-card">
+    {% block auth %}{% endblock %}
+  </div></div></div>
+</section>
+{% endblock %}

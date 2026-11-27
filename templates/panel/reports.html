@@ -1,0 +1,63 @@
+{% extends "panel/base.html" %}
+{% load ssi %}
+{% block title %}Relatórios{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="panel-title">Relatórios comerciais e financeiros</h1>
+  <div class="d-flex gap-2 flex-wrap">
+    <form method="get"><select class="form-select form-select-sm" name="ano" data-autosubmit>{% for y in years %}<option value="{{ y }}" {% if financial.year == y %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></form>
+    <div class="dropdown"><button class="btn btn-sm btn-outline-navy dropdown-toggle" data-bs-toggle="dropdown">Exportar CSV</button>
+      <ul class="dropdown-menu dropdown-menu-end"><li><a class="dropdown-item" href="{% url 'panel_reports:export' 'corretores' %}">Desempenho dos corretores</a></li><li><a class="dropdown-item" href="{% url 'panel_reports:export' 'imoveis' %}">Imóveis</a></li><li><a class="dropdown-item" href="{% url 'panel_reports:export' 'visitas' %}">Visitas</a></li></ul></div>
+    <button class="btn btn-sm btn-light" onclick="window.print()"><i class="bi bi-printer"></i></button>
+  </div>
+</div>
+
+<h2 class="h6 text-uppercase text-muted mb-2" style="letter-spacing:.1em">Financeiro {{ financial.year }} (propostas aceitas)</h2>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-2"><div class="kpi gold"><span><strong>{{ financial.vgv|brl }}</strong><small>VGV vendido</small></span></div></div>
+  <div class="col-6 col-lg-2"><div class="kpi"><span><strong>{{ financial.sales_count }}</strong><small>Vendas</small></span></div></div>
+  <div class="col-6 col-lg-2"><div class="kpi"><span><strong>{{ financial.avg_ticket|brl }}</strong><small>Ticket médio</small></span></div></div>
+  <div class="col-6 col-lg-2"><div class="kpi"><span><strong>{{ financial.rent_count }}</strong><small>Locações ({{ financial.rent_total|brl }}/mês)</small></span></div></div>
+  <div class="col-6 col-lg-2"><div class="kpi green"><span><strong>{{ financial.commission_total|brl }}</strong><small>Comissões estimadas</small></span></div></div>
+  <div class="col-6 col-lg-2"><div class="kpi"><span><strong>{{ financial.rate_sale|floatformat:1 }}%</strong><small>Comissão venda • {{ financial.rate_rent|floatformat:1 }}× aluguel</small></span></div></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-xl-7"><div class="card-panel h-100"><div class="card-head"><h2>Receita por mês</h2></div><div class="card-body"><canvas id="chFin" height="140"></canvas></div></div></div>
+  <div class="col-xl-5"><div class="card-panel h-100"><div class="card-head"><h2>Detalhamento mensal</h2></div><div class="table-responsive"><table class="table table-panel table-sm"><thead><tr><th>Mês</th><th class="text-end">Vendas</th><th class="text-end">Locações</th><th class="text-end">Comissão</th></tr></thead><tbody>
+    {% for m in financial.by_month %}<tr><td>{{ m.month }}</td><td class="text-end">{{ m.sales|brl }}</td><td class="text-end">{{ m.rents|brl }}</td><td class="text-end fw-bold">{{ m.commission|brl }}</td></tr>{% endfor %}
+  </tbody></table></div></div></div>
+</div>
+
+<h2 class="h6 text-uppercase text-muted mb-2 mt-4" style="letter-spacing:.1em">Desempenho dos corretores</h2>
+<div class="card-panel mb-3"><div class="table-responsive"><table class="table table-panel">
+  <thead><tr><th>#</th><th>Corretor</th><th class="text-center">Imóveis ativos</th><th class="text-center">Clientes</th><th class="text-center">Visitas</th><th class="text-center">Propostas</th><th class="text-center">Fechados</th><th class="text-center">Perdidos</th><th class="text-center">Conversão</th><th class="text-end">Volume aceito</th></tr></thead>
+  <tbody>{% for r in performance %}<tr><td>{{ forloop.counter }}{% if forloop.first and r.won %} <i class="bi bi-trophy-fill text-gold"></i>{% endif %}</td><td><a href="{% url 'panel_brokers:detail' r.broker.pk %}">{{ r.broker.full_name }}</a></td><td class="text-center">{{ r.properties }}</td><td class="text-center">{{ r.clients }}</td><td class="text-center">{{ r.visits_done }}</td><td class="text-center">{{ r.proposals }}</td><td class="text-center fw-bold">{{ r.won }}</td><td class="text-center">{{ r.lost }}</td><td class="text-center">{{ r.conversion }}%</td><td class="text-end">{{ r.volume|brl }}</td></tr>{% empty %}<tr><td colspan="10" class="text-muted p-4">Sem corretores ativos.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+
+<div class="row g-3">
+  <div class="col-xl-6"><div class="card-panel h-100"><div class="card-head"><h2>Imóveis mais visualizados</h2></div><div class="table-responsive"><table class="table table-panel"><tbody>
+    {% for p in most_viewed %}<tr><td>{{ forloop.counter }}</td><td><a href="{% url 'panel_properties:detail' p.pk %}">{{ p.code }}</a> — {{ p.title|truncatechars:44 }}</td><td class="small">{{ p.broker|default:"—" }}</td><td class="text-end"><i class="bi bi-eye text-gold"></i> {{ p.views_count }}</td></tr>{% endfor %}
+  </tbody></table></div></div></div>
+  <div class="col-xl-6"><div class="card-panel h-100"><div class="card-head"><h2>Leads por origem e funil</h2><span class="status-badge status-won">Conversão {{ charts.conversion_rate }}%</span></div><div class="card-body">
+    {% for label in charts.leads_by_source.labels %}{% with v=charts.leads_by_source.values|slice:forloop.counter|last %}<div class="funnel-row"><span style="width:150px">{{ label }}</span><span class="bar" style="width:{{ v|pct:charts.leads_by_source.values.0 }}%;min-width:6px"></span><strong>{{ v }}</strong></div>{% endwith %}{% empty %}<p class="small text-muted">Sem leads ainda.</p>{% endfor %}
+  </div></div></div>
+</div>
+{{ financial.by_month|json_script:"fin-data" }}
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  const rows = JSON.parse(document.getElementById("fin-data").textContent);
+  Chart.defaults.font.family = "Manrope, system-ui, sans-serif";
+  new Chart(document.getElementById("chFin"), {
+    type: "bar",
+    data: { labels: rows.map(r => r.month), datasets: [
+      { label: "Vendas (R$)", data: rows.map(r => Number(r.sales)), backgroundColor: "#0B1F3A", borderRadius: 4, yAxisID: "y" },
+      { label: "Comissões (R$)", data: rows.map(r => Number(r.commission)), type: "line", borderColor: "#C9A24B", backgroundColor: "#C9A24B", tension: .35, yAxisID: "y" },
+    ] },
+    options: { scales: { y: { beginAtZero: true, ticks: { callback: v => "R$ " + Number(v).toLocaleString("pt-BR") } } } },
+  });
+})();
+</script>
+{% endblock %}

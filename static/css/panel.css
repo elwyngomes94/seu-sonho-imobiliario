@@ -1,0 +1,72 @@
+/* Painel administrativo — SEU SONHO IMOBILIÁRIO */
+body.panel { background: #F3F5F8; }
+.panel-shell { display: flex; min-height: 100vh; }
+.panel-sidebar { width: 264px; flex: none; background: var(--navy-950); color: rgba(255,255,255,.75); position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.panel-sidebar .brand { color: #fff; padding: 1.25rem 1.25rem 1rem; }
+.panel-sidebar .brand-mark { width: 38px; height: 38px; }
+.panel-sidebar .brand-name { font-size: 1.2rem; }
+.panel-sidebar .nav-section { font-size: .66rem; letter-spacing: .2em; text-transform: uppercase; color: rgba(255,255,255,.38); padding: 1rem 1.4rem .4rem; font-weight: 800; }
+.panel-sidebar a.nav-item { display: flex; align-items: center; gap: .7rem; padding: .55rem 1.4rem; color: rgba(255,255,255,.78); font-weight: 600; font-size: .9rem; border-left: 3px solid transparent; }
+.panel-sidebar a.nav-item:hover { color: #fff; background: rgba(255,255,255,.04); }
+.panel-sidebar a.nav-item.active { color: #fff; background: rgba(201,162,75,.12); border-left-color: var(--gold-500); }
+.panel-sidebar a.nav-item i { font-size: 1.05rem; width: 20px; color: var(--gold-400); }
+.panel-sidebar .count { margin-left: auto; background: var(--gold-500); color: var(--navy-950); border-radius: 999px; font-size: .68rem; font-weight: 800; padding: .1rem .45rem; }
+.panel-main { flex: 1; min-width: 0; }
+.panel-topbar { background: #fff; border-bottom: 1px solid var(--line); padding: .7rem 1.5rem; display: flex; align-items: center; gap: 1rem; position: sticky; top: 0; z-index: 1020; }
+.panel-content { padding: 1.5rem; }
+.panel-title { font-family: var(--font-ui); font-size: 1.45rem; font-weight: 800; color: var(--navy-900); margin: 0; }
+.page-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.card-panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-sm); }
+.card-panel .card-head { padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.card-panel .card-head h2, .card-panel .card-head h3 { font-family: var(--font-ui); font-size: 1rem; font-weight: 800; margin: 0; color: var(--navy-900); }
+.card-panel .card-body { padding: 1.25rem; }
+.kpi { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.1rem; height: 100%; display: flex; gap: .85rem; align-items: center; box-shadow: var(--shadow-sm); color: var(--ink); }
+a.kpi:hover { border-color: var(--gold-500); color: var(--ink); }
+.kpi .ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--navy-100); color: var(--navy-900); font-size: 1.2rem; flex: none; }
+.kpi.gold .ico { background: var(--gold-100); color: var(--gold-600); }
+.kpi.green .ico { background: #E7F6EE; color: var(--success); }
+.kpi strong { display: block; font-size: 1.55rem; font-weight: 800; line-height: 1; color: var(--navy-900); }
+.kpi small { color: var(--muted); font-weight: 600; font-size: .78rem; }
+.table-panel { margin: 0; }
+.table-panel thead th { background: #F8FAFC; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 800; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.table-panel td { vertical-align: middle; font-size: .92rem; }
+.table-panel tbody tr:hover { background: #FAFBFC; }
+.thumb { width: 64px; height: 48px; object-fit: cover; border-radius: 8px; background: var(--bg); }
+.timeline { list-style: none; padding: 0; margin: 0; position: relative; }
+.timeline li { position: relative; padding: 0 0 1rem 1.6rem; }
+.timeline li::before { content: ""; position: absolute; left: 6px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--gold-500); box-shadow: 0 0 0 3px var(--gold-100); }
+.timeline li::after { content: ""; position: absolute; left: 10px; top: 18px; bottom: 0; width: 2px; background: var(--line); }
+.timeline li:last-child::after { display: none; }
+.timeline small { color: var(--muted); }
+.kanban { display: flex; gap: .85rem; overflow-x: auto; padding-bottom: 1rem; align-items: flex-start; }
+.kanban-col { flex: 0 0 272px; background: #EBEEF3; border-radius: 14px; padding: .65rem; max-height: calc(100vh - 220px); display: flex; flex-direction: column; }
+.kanban-col header { display: flex; justify-content: space-between; align-items: center; padding: .25rem .35rem .6rem; font-weight: 800; font-size: .82rem; color: var(--navy-900); }
+.kanban-col header .n { background: #fff; border-radius: 999px; padding: .05rem .5rem; font-size: .75rem; }
+.kanban-col .drop { overflow-y: auto; min-height: 60px; display: flex; flex-direction: column; gap: .5rem; flex: 1; border-radius: 10px; transition: background .15s; }
+.kanban-col .drop.over { background: rgba(201,162,75,.18); }
+.kanban-col[data-stage=won] header { color: var(--success); }
+.kanban-col[data-stage=lost] header { color: #6B7280; }
+.kcard { background: #fff; border-radius: 10px; padding: .7rem .8rem; box-shadow: var(--shadow-sm); cursor: grab; border-left: 3px solid var(--gold-500); font-size: .86rem; }
+.kcard:active { cursor: grabbing; }
+.kcard.dragging { opacity: .5; }
+.kcard a { color: var(--ink); font-weight: 700; }
+.funnel-row { display: flex; align-items: center; gap: .75rem; margin-bottom: .45rem; font-size: .85rem; }
+.funnel-row .bar { height: 10px; border-radius: 6px; background: linear-gradient(90deg, var(--navy-700), var(--gold-500)); }
+.panel-photo { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #fff; }
+.panel-photo img { width: 100%; aspect-ratio: 4/3; object-fit: cover; }
+.panel-photo .cover-badge { position: absolute; top: 6px; left: 6px; }
+.panel-photo .actions { display: flex; gap: 2px; padding: 4px; justify-content: center; flex-wrap: wrap; }
+.panel-photo .actions button { border: 0; background: var(--bg); border-radius: 6px; padding: .2rem .45rem; font-size: .85rem; }
+.panel-photo .actions button:hover { background: var(--navy-900); color: #fff; }
+.fc { --fc-border-color: var(--line); --fc-today-bg-color: #FFF8E8; --fc-button-bg-color: var(--navy-900); --fc-button-border-color: var(--navy-900);
+  --fc-button-active-bg-color: var(--gold-600); --fc-button-active-border-color: var(--gold-600); --fc-button-hover-bg-color: var(--navy-800); font-size: .88rem; }
+.fc .fc-toolbar-title { font-family: var(--font-ui); font-weight: 800; font-size: 1.15rem; text-transform: capitalize; }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: .35rem; }
+.chip-group label { font-size: .82rem; }
+.panel-burger { display: none; }
+@media (max-width: 991.98px) {
+  .panel-sidebar { position: fixed; z-index: 1050; left: -280px; transition: left .25s; }
+  .panel-sidebar.open { left: 0; box-shadow: 0 0 0 100vmax rgba(0,0,0,.4); }
+  .panel-burger { display: inline-grid; }
+  .panel-content { padding: 1rem; }
+}

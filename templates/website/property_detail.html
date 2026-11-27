@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% load static ssi humanize %}
+{% block title %}{{ prop.seo_title }}{% endblock %}
+{% block meta_description %}{{ prop.seo_description }}{% endblock %}
+{% block canonical %}{{ prop.absolute_url }}{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block og_title %}{{ prop.title }} — {{ prop.price|brl }}{% endblock %}
+{% block og_description %}{{ prop.seo_description }}{% endblock %}
+{% block og_image %}{% if photos %}{{ SITE_URL }}{{ photos.0.image.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block robots %}{% if not prop.is_public %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
+{% block body_class %}has-mobile-cta{% endblock %}
+{% block extra_head %}{% ld_json ld %}{% endblock %}
+{% block content %}
+{% with share_url=prop.absolute_short_url %}
+<div class="container pt-4">
+  {% if not prop.is_public %}<div class="alert alert-warning"><i class="bi bi-eye me-1"></i>Pré-visualização interna — status: <strong>{{ prop.get_status_display }}</strong>. Este imóvel não aparece no site.</div>{% endif %}
+  <nav aria-label="breadcrumb"><ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="{% url 'website:home' %}">Início</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'website:search' %}?finalidade={{ prop.purpose }}">{{ prop.get_purpose_display }}</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'website:search' %}?finalidade={{ prop.purpose }}&cidade={{ prop.city|urlencode }}">{{ prop.city }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ prop.code }}</li>
+  </ol></nav>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+    <div>
+      <div class="d-flex gap-2 mb-2">
+        <span class="tag {% if prop.is_rent %}tag-navy{% else %}tag-gold{% endif %}">{{ prop.get_purpose_display }}</span>
+        <span class="tag" style="background:var(--bg)">{{ prop.get_property_type_display }}</span>
+        {% if prop.status == 'reserved' %}<span class="tag tag-muted">Reservado</span>{% endif %}
+      </div>
+      <h1 class="h2 mb-1">{{ prop.title }}</h1>
+      <p class="text-muted mb-0"><i class="bi bi-geo-alt me-1 text-gold"></i>{{ prop.public_address }} <span class="ms-2 code-pill">Cód. {{ prop.code }}</span></p>
+    </div>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-outline-navy btn-sm {% if is_favorite %}active{% endif %}" data-favorite="{% url 'clients:toggle_favorite' prop.code %}" data-login="{% url 'accounts:login' %}?next={{ request.path|urlencode }}" aria-pressed="{% if is_favorite %}true{% else %}false{% endif %}">
+        <i class="bi {% if is_favorite %}bi-heart-fill{% else %}bi-heart{% endif %}"></i> <span data-label>{% if is_favorite %}Salvo{% else %}Salvar{% endif %}</span>
+      </button>
+      <button type="button" class="btn btn-outline-navy btn-sm {% if in_compare %}active{% endif %}" data-compare="{% url 'website:compare_toggle' prop.code %}"><i class="bi bi-layout-three-columns"></i> <span data-label>{% if in_compare %}Comparando{% else %}Comparar{% endif %}</span></button>
+    </div>
+  </div>
+
+  {% if photos %}
+  <div class="gallery mb-4">
+    {% for ph in photos|slice:":5" %}
+    <a href="{{ ph.image.url }}" data-gallery data-alt="{{ ph.caption|default:prop.title }}">
+      <img src="{% if forloop.first %}{{ ph.image.url }}{% else %}{{ ph.thumb_url }}{% endif %}" alt="{{ ph.caption|default:prop.title }} — foto {{ forloop.counter }}" {% if not forloop.first %}loading="lazy"{% endif %}>
+      {% if forloop.counter == 5 and photos|length > 5 %}<span class="more">+{{ photos|length|add:"-5" }} fotos</span>{% endif %}
+    </a>
+    {% endfor %}
+    {% for ph in photos|slice:"5:" %}<a href="{{ ph.image.url }}" data-gallery data-alt="{{ ph.caption|default:prop.title }}" class="d-none" aria-hidden="true" tabindex="-1"></a>{% endfor %}
+  </div>
+  <div class="d-flex gap-2 mb-4 flex-wrap">
+    <button class="btn btn-sm btn-outline-navy" type="button" data-open-gallery><i class="bi bi-images me-1"></i>Ver as {{ photos|length }} fotos em alta resolução</button>
+    {% if prop.video_embed_url or prop.video_file %}<a class="btn btn-sm btn-outline-navy" href="#video"><i class="bi bi-play-circle me-1"></i>Vídeo</a>{% endif %}
+    {% if prop.virtual_tour_url %}<a class="btn btn-sm btn-outline-navy" href="{{ prop.virtual_tour_url }}" target="_blank" rel="noopener"><i class="bi bi-badge-vr me-1"></i>Tour virtual</a>{% endif %}
+  </div>
+  {% else %}
+  <img src="{% static 'img/no-photo.svg' %}" class="w-100 rounded-4 mb-4" alt="Fotos em breve" style="max-height:380px;object-fit:cover">
+  {% endif %}
+
+  <div class="row g-5 pb-5">
+    <div class="col-lg-8">
+      <div class="fact-grid mb-5">
+        <div class="fact"><i class="bi bi-bounding-box"></i><strong>{{ prop.total_area|area }}</strong><span>Área total</span></div>
+        {% if prop.built_area %}<div class="fact"><i class="bi bi-house"></i><strong>{{ prop.built_area|area }}</strong><span>Área construída</span></div>{% endif %}
+        <div class="fact"><i class="bi bi-door-closed"></i><strong>{{ prop.bedrooms }}</strong><span>Quartos</span></div>
+        <div class="fact"><i class="bi bi-door-open"></i><strong>{{ prop.suites }}</strong><span>Suítes</span></div>
+        <div class="fact"><i class="bi bi-droplet"></i><strong>{{ prop.bathrooms }}</strong><span>Banheiros</span></div>
+        <div class="fact"><i class="bi bi-car-front"></i><strong>{{ prop.parking_spaces }}</strong><span>Vagas</span></div>
+      </div>
+
+      <h2 class="h3">Sobre o imóvel</h2>
+      <div class="mb-5" style="line-height:1.8">{{ prop.description|linebreaks }}</div>
+
+      {% if features or prop.has_pool or prop.is_furnished or prop.accepts_financing or prop.accepts_exchange %}
+      <h2 class="h3 mb-3">Características</h2>
+      <ul class="feature-list mb-5">
+        {% if prop.has_pool %}<li><i class="bi bi-water"></i>Piscina</li>{% endif %}
+        {% if prop.is_furnished %}<li><i class="bi bi-lamp"></i>Mobiliado</li>{% endif %}
+        {% if prop.accepts_financing %}<li><i class="bi bi-bank"></i>Aceita financiamento</li>{% endif %}
+        {% if prop.accepts_exchange %}<li><i class="bi bi-arrow-left-right"></i>Aceita permuta</li>{% endif %}
+        {% for f in features %}<li><i class="bi bi-{{ f.icon|default:'check2' }}"></i>{{ f.name }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+
+      {% if prop.video_embed_url %}
+      <h2 class="h3 mb-3" id="video">Vídeo</h2>
+      <div class="ratio ratio-16x9 rounded-4 overflow-hidden mb-5"><iframe src="{{ prop.video_embed_url }}" title="Vídeo do imóvel {{ prop.code }}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      {% elif prop.video_file %}
+      <h2 class="h3 mb-3" id="video">Vídeo</h2>
+      <video class="w-100 rounded-4 mb-5" controls preload="metadata" src="{{ prop.video_file.url }}"></video>
+      {% endif %}
+
+      <h2 class="h3 mb-3">Localização</h2>
+      <p class="text-muted"><i class="bi bi-geo-alt me-1 text-gold"></i>{{ prop.public_address }}</p>
+      <div class="ratio ratio-21x9 rounded-4 overflow-hidden mb-5 bg-soft">
+        <iframe title="Mapa da região" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+          src="https://maps.google.com/maps?q={% if prop.show_exact_address %}{{ prop.full_address|urlencode }}{% else %}{{ prop.neighborhood|urlencode }}%2C%20{{ prop.city|urlencode }}%20{{ prop.state }}{% endif %}&z=14&output=embed"></iframe>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-3 p-3 bg-soft rounded-4 mb-5">
+        <img src="{% url 'website:property_qr' prop.code %}" width="96" height="96" alt="QR Code do imóvel {{ prop.code }}" loading="lazy" class="rounded-3 bg-white p-1">
+        <div class="flex-grow-1">
+          <strong class="d-block">Compartilhe este imóvel</strong>
+          <span class="small text-muted d-block mb-2">Link direto: <a href="{{ share_url }}">{{ share_url }}</a></span>
+          <div class="share-row d-flex gap-2 flex-wrap">
+            <a href="https://wa.me/?text={{ share_text|urlquote }}%20{{ share_url|urlquote }}" target="_blank" rel="noopener" aria-label="Compartilhar no WhatsApp"><i class="bi bi-whatsapp"></i></a>
+            <a href="https://www.facebook.com/sharer/sharer.php?u={{ share_url|urlquote }}" target="_blank" rel="noopener" aria-label="Compartilhar no Facebook"><i class="bi bi-facebook"></i></a>
+            <a href="https://twitter.com/intent/tweet?url={{ share_url|urlquote }}&text={{ share_text|urlquote }}" target="_blank" rel="noopener" aria-label="Compartilhar no X"><i class="bi bi-twitter-x"></i></a>
+            <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ share_url|urlquote }}" target="_blank" rel="noopener" aria-label="Compartilhar no LinkedIn"><i class="bi bi-linkedin"></i></a>
+            <a href="https://t.me/share/url?url={{ share_url|urlquote }}&text={{ share_text|urlquote }}" target="_blank" rel="noopener" aria-label="Compartilhar no Telegram"><i class="bi bi-telegram"></i></a>
+            <a href="mailto:?subject={{ share_text|urlquote }}&body={{ share_url|urlquote }}" aria-label="Enviar por e-mail"><i class="bi bi-envelope"></i></a>
+            <button type="button" data-copy="{{ share_url }}" aria-label="Copiar link"><i class="bi bi-link-45deg"></i></button>
+            <button type="button" data-share="{{ share_url }}" data-title="{{ share_text }}" aria-label="Mais opções"><i class="bi bi-share"></i></button>
+            <a href="{% url 'website:property_qr' prop.code %}?download=1" aria-label="Baixar QR Code"><i class="bi bi-qr-code"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="col-lg-4">
+      <div class="price-box" id="contato">
+        <span class="eyebrow">{{ prop.get_purpose_display }}</span>
+        <div class="price my-2">{{ prop.price|brl }}{% if prop.is_rent %}<small class="fs-6 text-muted"> /mês</small>{% endif %}</div>
+        <ul class="list-unstyled small text-muted mb-3">
+          {% if prop.condo_fee %}<li>Condomínio: <strong class="text-navy">{{ prop.condo_fee|brl }}</strong>/mês</li>{% endif %}
+          {% if prop.iptu %}<li>IPTU: <strong class="text-navy">{{ prop.iptu|brl }}</strong>/ano</li>{% endif %}
+          {% if prop.price_per_m2 %}<li>Valor do m²: <strong class="text-navy">{{ prop.price_per_m2|brl }}</strong></li>{% endif %}
+        </ul>
+        <div class="d-grid gap-2 mb-4">
+          <a class="btn btn-gold btn-lg" href="{% url 'website:schedule_visit' prop.code %}"><i class="bi bi-calendar2-check me-1"></i>Agendar visita</a>
+          <a class="btn btn-whatsapp" target="_blank" rel="noopener" href="{{ prop.broker.whatsapp_number|default:site.whatsapp|whatsapp_url:share_text }}"><i class="bi bi-whatsapp me-1"></i>Conversar no WhatsApp</a>
+          <a class="btn btn-outline-navy" href="#form-info" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="form-info"><i class="bi bi-chat-text me-1"></i>Solicitar informações</a>
+        </div>
+        <div class="collapse {% if info_form.errors %}show{% endif %}" id="form-info">
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {% include "includes/form.html" with form=info_form %}
+            <button class="btn btn-primary w-100" type="submit">Enviar mensagem</button>
+          </form>
+          <hr>
+        </div>
+        {% if prop.broker %}
+        <div class="broker-mini">
+          {% if prop.broker.photo %}<img class="avatar" src="{{ prop.broker.photo.url }}" alt="Foto de {{ prop.broker.full_name }}">{% else %}<span class="avatar">{{ prop.broker.full_name|initials }}</span>{% endif %}
+          <div>
+            <small class="text-muted d-block">Corretor(a) responsável</small>
+            <a href="{{ prop.broker.get_absolute_url }}" class="fw-bold text-navy">{{ prop.broker.full_name }}</a>
+            <small class="d-block text-gold fw-bold">CRECI {{ prop.broker.creci }}</small>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </aside>
+  </div>
+</div>
+
+{% if similar %}
+<section class="section-tight bg-soft">
+  <div class="container">
+    <div class="section-head"><div><span class="eyebrow">Você também pode gostar</span><h2 class="mt-2 mb-0">Imóveis semelhantes</h2></div></div>
+    <div class="row g-4">{% for p in similar %}<div class="col-sm-6 col-lg-3">{% include "website/partials/property_card.html" %}</div>{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+<div class="mobile-cta d-lg-none">
+  <a class="btn btn-whatsapp" target="_blank" rel="noopener" href="{{ prop.broker.whatsapp_number|default:site.whatsapp|whatsapp_url:share_text }}"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+  <a class="btn btn-gold" href="{% url 'website:schedule_visit' prop.code %}"><i class="bi bi-calendar2-check"></i> Agendar visita</a>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Galeria de fotos">
+  <button class="lb-close" type="button" aria-label="Fechar"><i class="bi bi-x-lg"></i></button>
+  <button class="lb-prev" type="button" aria-label="Foto anterior"><i class="bi bi-chevron-left"></i></button>
+  <img src="" alt="">
+  <button class="lb-next" type="button" aria-label="Próxima foto"><i class="bi bi-chevron-right"></i></button>
+  <span class="lb-count"></span>
+</div>
+{% endwith %}
+{% endblock %}
+{% block whatsapp %}{% endblock %}

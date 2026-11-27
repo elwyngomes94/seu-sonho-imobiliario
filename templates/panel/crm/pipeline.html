@@ -1,0 +1,32 @@
+{% extends "panel/base.html" %}
+{% load ssi %}
+{% block title %}Funil de vendas{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1 class="panel-title">Funil de vendas</h1><small class="text-muted">Arraste os cartões entre as etapas. Conversão: <strong>{{ summary.conversion_rate }}%</strong> • {{ summary.total }} oportunidades</small></div>
+  <div class="d-flex gap-2 flex-wrap">
+    <form method="get" class="d-flex gap-2">
+      <input class="form-control form-control-sm" name="q" value="{{ request.GET.q }}" placeholder="Cliente ou código">
+      {% if brokers %}<select class="form-select form-select-sm" name="broker" data-autosubmit><option value="">Todos</option>{% for b in brokers %}<option value="{{ b.pk }}" {% if request.GET.broker == b.pk|stringformat:"s" %}selected{% endif %}>{{ b.full_name }}</option>{% endfor %}</select>{% endif %}
+    </form>
+    <a class="btn btn-sm btn-primary" href="{% url 'panel_crm:create' %}"><i class="bi bi-plus-lg me-1"></i>Oportunidade</a>
+  </div>
+</div>
+<div class="kanban">
+  {% for col in columns %}
+  <section class="kanban-col" data-stage="{{ col.value }}" aria-label="{{ col.label }}">
+    <header><span>{{ forloop.counter }}. {{ col.label }}</span><span class="n">{{ col.items|length }}</span></header>
+    <div class="drop">
+      {% for o in col.items %}
+      <article class="kcard" draggable="true" data-move-url="{% url 'panel_crm:move' o.pk %}">
+        <a href="{% url 'panel_crm:detail' o.pk %}">{{ o.client.name }}</a>
+        {% if o.property %}<div class="small text-muted">{{ o.property.code }} • {{ o.property.title|truncatechars:28 }}</div>{% endif %}
+        <div class="d-flex justify-content-between small mt-1"><span class="fw-bold">{% if o.expected_value %}{{ o.expected_value|brl }}{% endif %}</span><span class="text-muted">{{ o.broker.first_name|default:"—" }}</span></div>
+        <div class="small text-muted" title="Última movimentação">{{ o.updated_at|timesince }} atrás</div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

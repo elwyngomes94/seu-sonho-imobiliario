@@ -1,0 +1,22 @@
+{% extends "panel/base.html" %}
+{% block title %}Clientes{% endblock %}
+{% block content %}
+<div class="page-head"><h1 class="panel-title">{% if is_admin %}Clientes{% else %}Meus clientes{% endif %}</h1><a class="btn btn-sm btn-primary" href="{% url 'panel_clients:create' %}"><i class="bi bi-person-plus me-1"></i>Novo cliente</a></div>
+<form class="card-panel mb-3" method="get"><div class="card-body row g-2 align-items-end">
+  <div class="col-md-4"><label class="form-label">Busca</label><input class="form-control form-control-sm" name="q" value="{{ request.GET.q }}" placeholder="Nome, e-mail, telefone"></div>
+  <div class="col-md-3"><label class="form-label">Interesse</label><select class="form-select form-select-sm" name="interest"><option value="">Todos</option>{% for v,l in interests %}<option value="{{ v }}" {% if request.GET.interest == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><label class="form-label">Origem</label><select class="form-select form-select-sm" name="source"><option value="">Todas</option>{% for v,l in sources %}<option value="{{ v }}" {% if request.GET.source == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  {% if is_admin %}<div class="col-md-1"><div class="form-check mb-1"><input class="form-check-input" type="checkbox" id="sc" name="sem_corretor" value="1" {% if request.GET.sem_corretor %}checked{% endif %}><label class="form-check-label small" for="sc">Sem corretor</label></div></div>{% endif %}
+  <div class="col-md-1 d-grid"><button class="btn btn-sm btn-outline-navy">Filtrar</button></div>
+</div></form>
+<div class="card-panel"><div class="table-responsive"><table class="table table-panel">
+  <thead><tr><th>Cliente</th><th>Contato</th><th>Interesse</th><th>Origem</th><th>Corretor</th><th class="text-center">Visitas</th><th class="text-center">Propostas</th><th>Cadastro</th></tr></thead>
+  <tbody>{% for c in clients %}<tr>
+    <td><a class="fw-bold" href="{% url 'panel_clients:detail' c.pk %}">{{ c.name }}</a>{% if c.user_id %} <i class="bi bi-person-check text-success" title="Tem conta no site"></i>{% endif %}</td>
+    <td class="small">{{ c.contact_phone|default:"—" }}<br><span class="text-muted">{{ c.email }}</span></td>
+    <td class="small">{{ c.get_interest_type_display }}</td><td class="small">{{ c.get_source_display }}</td><td class="small">{{ c.broker|default:"—" }}</td>
+    <td class="text-center">{{ c.n_visits }}</td><td class="text-center">{{ c.n_proposals }}</td><td class="small">{{ c.created_at|date:"d/m/Y" }}</td>
+  </tr>{% empty %}<tr><td colspan="8" class="text-center text-muted py-5">Nenhum cliente encontrado.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% include "includes/pagination.html" %}
+{% endblock %}

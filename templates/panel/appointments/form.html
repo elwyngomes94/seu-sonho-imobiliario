@@ -1,0 +1,9 @@
+{% extends "panel/base.html" %}
+{% block title %}Agendar visita{% endblock %}
+{% block content %}
+<div class="page-head"><h1 class="panel-title">Agendar visita</h1><a class="btn btn-sm btn-light" href="{% url 'panel_appointments:calendar' %}">Voltar</a></div>
+<div class="card-panel" style="max-width:820px"><div class="card-body">
+  <p class="small text-muted">A disponibilidade do corretor é verificada automaticamente. Visitas agendadas pela equipe já ficam confirmadas e o cliente recebe a confirmação.</p>
+  <form method="post" novalidate>{% csrf_token %}{% include "includes/form.html" %}<button class="btn btn-primary">Agendar</button></form>
+</div></div>
+{% endblock %}

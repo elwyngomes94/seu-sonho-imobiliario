@@ -1,0 +1,60 @@
+{% extends "panel/base.html" %}
+{% load static ssi %}
+{% block title %}{{ prop.code }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1 class="panel-title">{{ prop.code }} — {{ prop.title }}</h1><span class="status-badge status-{{ prop.status }}">{{ prop.get_status_display }}</span> <small class="text-muted ms-2">{{ prop.views_count }} visualizações</small></div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-sm btn-primary" href="{% url 'panel_properties:edit' prop.pk %}"><i class="bi bi-pencil me-1"></i>Editar</a>
+    <a class="btn btn-sm btn-light" href="{{ prop.get_absolute_url }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1"></i>Ver no site</a>
+    <a class="btn btn-sm btn-light" href="{% url 'website:property_qr' prop.code %}?download=1"><i class="bi bi-qr-code me-1"></i>QR Code</a>
+    <a class="btn btn-sm btn-light" href="{% url 'panel_appointments:create' %}?property={{ prop.pk }}"><i class="bi bi-calendar-plus me-1"></i>Agendar visita</a>
+    <a class="btn btn-sm btn-light" href="{% url 'panel_proposals:create' %}?property={{ prop.pk }}"><i class="bi bi-file-earmark-plus me-1"></i>Proposta</a>
+    {% if is_admin %}<a class="btn btn-sm btn-light text-danger" href="{% url 'panel_properties:delete' prop.pk %}"><i class="bi bi-trash"></i></a>{% endif %}
+  </div>
+</div>
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="card-panel mb-3"><div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-5">{% with c=prop.cover %}<img class="w-100 rounded-3" style="aspect-ratio:4/3;object-fit:cover" src="{% if c %}{{ c.thumb_url }}{% else %}{% static 'img/no-photo.svg' %}{% endif %}" alt="">{% endwith %}</div>
+        <div class="col-md-7">
+          <div class="h3 mb-1" style="font-family:var(--font-display)">{{ prop.price|brl }}{% if prop.is_rent %}<small class="fs-6">/mês</small>{% endif %}</div>
+          <p class="text-muted mb-2">{{ prop.get_property_type_display }} • {{ prop.get_purpose_display }}</p>
+          <p class="mb-2"><i class="bi bi-geo-alt text-gold me-1"></i>{{ prop.full_address }}</p>
+          <p class="small mb-2">{{ prop.total_area|area }} total • {{ prop.built_area|area }} construída • {{ prop.bedrooms }} qto(s) • {{ prop.suites }} suíte(s) • {{ prop.bathrooms }} ban. • {{ prop.parking_spaces }} vaga(s)</p>
+          <p class="small mb-1">Corretor: <strong>{{ prop.broker|default:"—" }}</strong></p>
+          {% if is_admin or prop.broker == current_broker %}<p class="small mb-1">Proprietário: <strong>{{ prop.owner|default:"—" }}</strong>{% if prop.owner.phone %} • {{ prop.owner.phone }}{% endif %}</p>{% endif %}
+          <p class="small text-muted mb-0">Link curto: <a href="{{ prop.get_short_url }}" target="_blank" rel="noopener">{{ prop.absolute_short_url }}</a></p>
+        </div>
+      </div>
+    </div></div>
+    <div class="card-panel mb-3"><div class="card-head"><h2>Interessados compatíveis</h2><small class="text-muted">mínimo {{ MATCH_MIN|default:"55" }}%</small></div>
+      <div class="table-responsive"><table class="table table-panel"><tbody>
+        {% for m in matches %}<tr><td><a href="{% url 'panel_leads:buy_detail' m.intent.pk %}">{{ m.intent.name }}</a><small class="d-block text-muted">{{ m.intent.protocol }} • {{ m.reasons_text }}</small></td><td class="text-end"><span class="status-badge status-confirmed">{{ m.score }}%</span></td></tr>
+        {% empty %}<tr><td class="text-muted p-3">Nenhum comprador com perfil compatível no momento.</td></tr>{% endfor %}
+      </tbody></table></div></div>
+    <div class="row g-3">
+      <div class="col-md-6"><div class="card-panel h-100"><div class="card-head"><h2>Visitas</h2></div><div class="card-body">
+        {% for a in appointments %}<div class="d-flex justify-content-between border-bottom py-1 small"><a href="{% url 'panel_appointments:detail' a.pk %}">{{ a.date|date:"d/m/Y" }} {{ a.time|time:"H:i" }} — {{ a.name }}</a><span class="status-badge status-{{ a.status }}">{{ a.get_status_display }}</span></div>{% empty %}<p class="text-muted small mb-0">Sem visitas.</p>{% endfor %}
+      </div></div></div>
+      <div class="col-md-6"><div class="card-panel h-100"><div class="card-head"><h2>Propostas</h2></div><div class="card-body">
+        {% for pr in proposals %}<div class="d-flex justify-content-between border-bottom py-1 small"><a href="{% url 'panel_proposals:detail' pr.pk %}">{{ pr.code }} — {{ pr.client }}</a><span>{{ pr.current_value|brl }}</span></div>{% empty %}<p class="text-muted small mb-0">Sem propostas.</p>{% endfor %}
+      </div></div></div>
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="card-panel mb-3"><div class="card-head"><h2>Alterar status</h2></div><div class="card-body">
+      <form method="post" action="{% url 'panel_properties:status' prop.pk %}">{% csrf_token %}
+        <select class="form-select mb-2" name="status">{% for v, l in status_choices %}<option value="{{ v }}" {% if prop.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+        <button class="btn btn-primary w-100">Aplicar</button>
+      </form>
+      {% if prop.status == 'pending' and is_admin %}<form method="post" action="{% url 'panel_properties:status' prop.pk %}" class="mt-2">{% csrf_token %}<input type="hidden" name="status" value="published"><button class="btn btn-gold w-100"><i class="bi bi-check2-circle me-1"></i>Aprovar e publicar</button></form>{% endif %}
+    </div></div>
+    <div class="card-panel"><div class="card-body text-center">
+      <img src="{% url 'website:property_qr' prop.code %}" alt="QR Code" width="180" height="180">
+      <p class="small text-muted mt-2 mb-0">Use em placas, panfletos e vitrines.</p>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

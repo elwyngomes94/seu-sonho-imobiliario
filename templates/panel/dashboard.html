@@ -1,0 +1,132 @@
+{% extends "panel/base.html" %}
+{% load ssi %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="panel-title">{% if is_admin %}Visão geral da imobiliária{% else %}Olá, {{ current_broker.first_name }}!{% endif %}</h1>
+    <small class="text-muted">Indicadores atualizados automaticamente • última atualização <span id="updatedAt">agora</span></small>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    {% if is_admin or current_broker.can_create_properties %}<a class="btn btn-sm btn-primary" href="{% url 'panel_properties:create' %}"><i class="bi bi-plus-lg me-1"></i>Imóvel</a>{% endif %}
+    <a class="btn btn-sm btn-outline-navy" href="{% url 'panel_appointments:create' %}"><i class="bi bi-calendar-plus me-1"></i>Visita</a>
+    <a class="btn btn-sm btn-outline-navy" href="{% url 'panel_clients:create' %}"><i class="bi bi-person-plus me-1"></i>Cliente</a>
+    <a class="btn btn-sm btn-outline-navy" href="{% url 'panel_proposals:create' %}"><i class="bi bi-file-earmark-plus me-1"></i>Proposta</a>
+  </div>
+</div>
+
+{% if is_admin and kpis.pending_approval %}
+<div class="alert alert-warning d-flex justify-content-between align-items-center"><span><i class="bi bi-hourglass-split me-1"></i><strong>{{ kpis.pending_approval }}</strong> imóvel(is) aguardando sua aprovação.</span><a class="btn btn-sm btn-dark" href="{% url 'panel_properties:list' %}?status=pending">Revisar</a></div>
+{% endif %}
+
+<div class="row g-3 mb-3" id="kpis">
+  <div class="col-6 col-md-4 col-xl-2"><a class="kpi" href="{% url 'panel_properties:list' %}"><span class="ico"><i class="bi bi-buildings"></i></span><span><strong data-kpi="total_properties">{{ kpis.total_properties }}</strong><small>Imóveis cadastrados</small></span></a></div>
+  <div class="col-6 col-md-4 col-xl-2"><a class="kpi green" href="{% url 'panel_properties:list' %}?status=published"><span class="ico"><i class="bi bi-globe2"></i></span><span><strong data-kpi="published">{{ kpis.published }}</strong><small>Publicados / disponíveis</small></span></a></div>
+  <div class="col-6 col-md-4 col-xl-2"><a class="kpi gold" href="{% url 'panel_properties:list' %}?status=sold"><span class="ico"><i class="bi bi-key"></i></span><span><strong data-kpi="sold">{{ kpis.sold }}</strong><small>Vendidos</small></span></a></div>
+  <div class="col-6 col-md-4 col-xl-2"><a class="kpi gold" href="{% url 'panel_properties:list' %}?status=rented"><span class="ico"><i class="bi bi-door-open"></i></span><span><strong data-kpi="rented">{{ kpis.rented }}</strong><small>Alugados</small></span></a></div>
+  <div class="col-6 col-md-4 col-xl-2"><a class="kpi" href="{% url 'panel_properties:list' %}?status=reserved"><span class="ico"><i class="bi bi-bookmark-check"></i></span><span><strong data-kpi="reserved">{{ kpis.reserved }}</strong><small>Reservados</small></span></a></div>
+  <div class="col-6 col-md-4 col-xl-2"><a class="kpi" href="{% if is_admin %}{% url 'panel_brokers:list' %}{% else %}#{% endif %}"><span class="ico"><i class="bi bi-person-badge"></i></span><span><strong data-kpi="brokers">{{ kpis.brokers }}</strong><small>Corretores ativos</small></span></a></div>
+  <div class="col-6 col-md-4 col-xl-2"><a class="kpi" href="{% url 'panel_clients:list' %}"><span class="ico"><i class="bi bi-people"></i></span><span><strong data-kpi="clients">{{ kpis.clients }}</strong><small>Clientes</small></span></a></div>
+  <div class="col-6 col-md-4 col-xl-2"><a class="kpi gold" href="{% url 'panel_crm:pipeline' %}"><span class="ico"><i class="bi bi-person-plus"></i></span><span><strong data-kpi="new_leads">{{ kpis.new_leads }}</strong><small>Novos interessados (7 dias)</small></span></a></div>
+  <div class="col-6 col-md-4 col-xl-2"><a class="kpi" href="{% url 'panel_appointments:list' %}"><span class="ico"><i class="bi bi-calendar-event"></i></span><span><strong data-kpi="visits_scheduled">{{ kpis.visits_scheduled }}</strong><small>Visitas agendadas</small></span></a></div>
+  <div class="col-6 col-md-4 col-xl-2"><a class="kpi green" href="{% url 'panel_appointments:list' %}?status=done&period=all"><span class="ico"><i class="bi bi-calendar-check"></i></span><span><strong data-kpi="visits_done">{{ kpis.visits_done }}</strong><small>Visitas realizadas</small></span></a></div>
+  <div class="col-6 col-md-4 col-xl-2"><a class="kpi" href="{% url 'panel_proposals:list' %}?status=open"><span class="ico"><i class="bi bi-file-earmark-text"></i></span><span><strong data-kpi="proposals_open">{{ kpis.proposals_open }}</strong><small>Propostas em andamento</small></span></a></div>
+  <div class="col-6 col-md-4 col-xl-2"><a class="kpi green" href="{% url 'panel_crm:pipeline' %}"><span class="ico"><i class="bi bi-trophy"></i></span><span><strong data-kpi="sales_done">{{ kpis.sales_done }}</strong><small>Vendas concluídas</small></span></a></div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><a class="kpi" href="{% url 'panel_leads:sell_list' %}"><span class="ico"><i class="bi bi-house-add"></i></span><span><strong data-kpi="sell_requests_new">{{ kpis.sell_requests_new }}</strong><small>Captações {% if is_admin %}novas{% else %}em andamento{% endif %}</small></span></a></div>
+  <div class="col-md-4"><a class="kpi" href="{% url 'panel_leads:buy_list' %}"><span class="ico"><i class="bi bi-search-heart"></i></span><span><strong data-kpi="buy_intents_active">{{ kpis.buy_intents_active }}</strong><small>Compradores com perfil ativo</small></span></a></div>
+  <div class="col-md-4"><a class="kpi gold" href="{% url 'panel_leads:contacts' %}?pending=1"><span class="ico"><i class="bi bi-chat-dots"></i></span><span><strong data-kpi="contacts_pending">{{ kpis.contacts_pending }}</strong><small>Contatos aguardando retorno</small></span></a></div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-xl-8"><div class="card-panel h-100"><div class="card-head"><h2>Imóveis cadastrados e vendas por mês</h2></div><div class="card-body"><canvas id="chMonthly" height="120" aria-label="Gráfico de imóveis cadastrados e vendas por mês" role="img"></canvas></div></div></div>
+  <div class="col-xl-4"><div class="card-panel h-100"><div class="card-head"><h2>Taxa de conversão</h2><span class="status-badge status-won" id="convRate">{{ charts.conversion_rate }}%</span></div><div class="card-body">
+    <p class="small text-muted">Ganhos ÷ (ganhos + perdidos). Do total de leads, <strong id="leadToWin">{{ charts.lead_to_win }}%</strong> viraram negócio.</p>
+    <canvas id="chFunnel" height="220" aria-label="Funil de vendas" role="img"></canvas>
+  </div></div></div>
+  <div class="col-xl-4"><div class="card-panel h-100"><div class="card-head"><h2>Leads por origem</h2></div><div class="card-body"><canvas id="chSources" height="220" role="img" aria-label="Leads por origem"></canvas></div></div></div>
+  <div class="col-xl-4"><div class="card-panel h-100"><div class="card-head"><h2>Visitas por semana</h2></div><div class="card-body"><canvas id="chVisits" height="220" role="img" aria-label="Visitas por semana"></canvas></div></div></div>
+  <div class="col-xl-4"><div class="card-panel h-100"><div class="card-head"><h2>Desempenho dos corretores</h2></div><div class="card-body"><canvas id="chBrokers" height="220" role="img" aria-label="Desempenho dos corretores"></canvas></div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-6"><div class="card-panel h-100"><div class="card-head"><h2>Próximas visitas</h2><a class="small" href="{% url 'panel_appointments:calendar' %}">Agenda</a></div>
+    <div class="table-responsive"><table class="table table-panel"><tbody>
+      {% for a in upcoming %}<tr><td class="text-nowrap"><strong>{{ a.date|date:"d/m" }}</strong> {{ a.time|time:"H:i" }}</td><td><a href="{% url 'panel_appointments:detail' a.pk %}">{{ a.name }}</a><small class="d-block text-muted">{{ a.property.code }} • {{ a.broker|default:"—" }}</small></td><td><span class="status-badge status-{{ a.status }}">{{ a.get_status_display }}</span></td></tr>
+      {% empty %}<tr><td class="text-muted p-4">Nenhuma visita agendada.</td></tr>{% endfor %}
+    </tbody></table></div></div></div>
+  <div class="col-xl-6"><div class="card-panel h-100"><div class="card-head"><h2>Imóveis mais visualizados</h2>{% if is_admin %}<a class="small" href="{% url 'panel_reports:reports' %}">Relatórios</a>{% endif %}</div>
+    <div class="table-responsive"><table class="table table-panel"><tbody>
+      {% for p in most_viewed %}<tr><td><a href="{% url 'panel_properties:detail' p.pk %}">{{ p.code }}</a> — {{ p.title|truncatechars:48 }}</td><td class="text-end text-nowrap"><i class="bi bi-eye text-gold me-1"></i>{{ p.views_count }}</td></tr>
+      {% empty %}<tr><td class="text-muted p-4">Sem dados ainda.</td></tr>{% endfor %}
+    </tbody></table></div></div></div>
+</div>
+{{ charts|json_script:"charts-data" }}
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  const NAVY = "#0B1F3A", GOLD = "#C9A24B", NAVY2 = "#2D5A97", GREEN = "#1F7A4D";
+  const PALETTE = [NAVY, GOLD, NAVY2, GREEN, "#8A6440", "#6B7280", "#B8893A", "#12305A", "#D9B866"];
+  Chart.defaults.font.family = "Manrope, system-ui, sans-serif";
+  Chart.defaults.color = "#5F6B7A";
+  Chart.defaults.plugins.legend.labels.boxWidth = 12;
+  const grid = { color: "rgba(11,31,58,.06)" };
+  let charts = JSON.parse(document.getElementById("charts-data").textContent);
+  const ch = {};
+  ch.monthly = new Chart(document.getElementById("chMonthly"), {
+    data: { labels: charts.months, datasets: [
+      { type: "bar", label: "Imóveis cadastrados", data: charts.properties_per_month, backgroundColor: NAVY, borderRadius: 6 },
+      { type: "line", label: "Vendas concluídas", data: charts.sales_per_month, borderColor: GOLD, backgroundColor: GOLD, tension: .35, yAxisID: "y" },
+    ] },
+    options: { responsive: true, scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid }, x: { grid: { display: false } } } },
+  });
+  ch.funnel = new Chart(document.getElementById("chFunnel"), {
+    type: "bar",
+    data: { labels: charts.funnel.labels, datasets: [{ data: charts.funnel.values, backgroundColor: charts.funnel.labels.map((_, i) => i === 7 ? GREEN : i === 8 ? "#9AA3AF" : PALETTE[i % 3]), borderRadius: 4 }] },
+    options: { indexAxis: "y", plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 }, grid }, y: { grid: { display: false } } } },
+  });
+  ch.sources = new Chart(document.getElementById("chSources"), {
+    type: "doughnut",
+    data: { labels: charts.leads_by_source.labels, datasets: [{ data: charts.leads_by_source.values, backgroundColor: PALETTE, borderWidth: 2, borderColor: "#fff" }] },
+    options: { cutout: "62%", plugins: { legend: { position: "bottom" } } },
+  });
+  ch.visits = new Chart(document.getElementById("chVisits"), {
+    type: "line",
+    data: { labels: charts.weeks, datasets: [{ label: "Visitas", data: charts.visits_per_week, borderColor: NAVY, backgroundColor: "rgba(11,31,58,.08)", fill: true, tension: .35 }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid }, x: { grid: { display: false } } } },
+  });
+  ch.brokers = new Chart(document.getElementById("chBrokers"), {
+    type: "bar",
+    data: { labels: charts.brokers.labels, datasets: [
+      { label: "Visitas", data: charts.brokers.visits, backgroundColor: NAVY2, borderRadius: 4 },
+      { label: "Propostas", data: charts.brokers.proposals, backgroundColor: GOLD, borderRadius: 4 },
+      { label: "Vendas", data: charts.brokers.won, backgroundColor: GREEN, borderRadius: 4 },
+    ] },
+    options: { plugins: { legend: { position: "bottom" } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid }, x: { grid: { display: false } } } },
+  });
+
+  // Atualização em tempo real (a cada 60 segundos)
+  async function refresh() {
+    try {
+      const r = await fetch("{% url 'panel_reports:dashboard_data' %}", { credentials: "same-origin" });
+      if (!r.ok) return;
+      const data = await r.json();
+      Object.entries(data.kpis).forEach(([k, v]) => { const el = document.querySelector(`[data-kpi="${k}"]`); if (el) el.textContent = v; });
+      const c = data.charts;
+      ch.monthly.data.datasets[0].data = c.properties_per_month; ch.monthly.data.datasets[1].data = c.sales_per_month; ch.monthly.update();
+      ch.funnel.data.datasets[0].data = c.funnel.values; ch.funnel.update();
+      ch.sources.data.labels = c.leads_by_source.labels; ch.sources.data.datasets[0].data = c.leads_by_source.values; ch.sources.update();
+      ch.visits.data.datasets[0].data = c.visits_per_week; ch.visits.update();
+      document.getElementById("convRate").textContent = c.conversion_rate + "%";
+      document.getElementById("leadToWin").textContent = c.lead_to_win + "%";
+      document.getElementById("updatedAt").textContent = data.updated_at;
+    } catch { /* sem conexão */ }
+  }
+  setInterval(refresh, 60000);
+})();
+</script>
+{% endblock %}

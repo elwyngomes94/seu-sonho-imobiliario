@@ -1,0 +1,5 @@
+Imóvel: {{ appt.property.code }} — {{ appt.property.title }}
+Local: {{ appt.property.public_address }}
+Data: {{ appt.date|date:"l, d/m/Y" }} às {{ appt.time|time:"H:i" }}
+Corretor(a): {{ appt.broker|default:"nossa equipe" }}{% if appt.broker %} — {{ appt.broker.phone }}{% endif %}
+Página do imóvel: {{ SITE_URL }}{{ appt.property.get_short_url }}

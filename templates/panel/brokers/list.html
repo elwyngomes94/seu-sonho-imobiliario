@@ -1,0 +1,18 @@
+{% extends "panel/base.html" %}
+{% load ssi %}
+{% block title %}Corretores{% endblock %}
+{% block content %}
+<div class="page-head"><h1 class="panel-title">Equipe de corretores</h1>
+  <div class="d-flex gap-2"><form method="get"><input class="form-control form-control-sm" name="q" value="{{ request.GET.q }}" placeholder="Nome, CRECI, região"></form><a class="btn btn-sm btn-primary" href="{% url 'panel_brokers:create' %}"><i class="bi bi-plus-lg me-1"></i>Novo corretor</a></div></div>
+<div class="card-panel"><div class="table-responsive"><table class="table table-panel">
+  <thead><tr><th>Corretor</th><th>CRECI</th><th>Contato</th><th>Região</th><th class="text-center">Imóveis</th><th class="text-center">Clientes</th><th>Acesso</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for b in brokers %}<tr>
+    <td><div class="d-flex align-items-center gap-2">{% if b.photo %}<img class="avatar" style="width:40px;height:40px" src="{{ b.photo.url }}" alt="">{% else %}<span class="avatar" style="width:40px;height:40px">{{ b.full_name|initials }}</span>{% endif %}<a class="fw-bold" href="{% url 'panel_brokers:detail' b.pk %}">{{ b.full_name }}</a></div></td>
+    <td>{{ b.creci }}</td><td class="small">{{ b.phone }}<br><span class="text-muted">{{ b.email }}</span></td><td class="small">{{ b.region|default:"—" }}</td>
+    <td class="text-center">{{ b.n_published }}/{{ b.n_properties }}</td><td class="text-center">{{ b.n_clients }}</td>
+    <td class="small">{% if b.user %}<i class="bi bi-check-circle-fill text-success"></i> {{ b.user.last_login|date:"d/m H:i"|default:"nunca entrou" }}{% else %}<span class="text-muted">sem acesso</span>{% endif %}</td>
+    <td>{% if b.is_active %}<span class="status-badge status-confirmed">Ativo</span>{% else %}<span class="status-badge status-canceled">Inativo</span>{% endif %}</td>
+    <td class="text-end"><a class="btn btn-sm btn-light" href="{% url 'panel_brokers:edit' b.pk %}"><i class="bi bi-pencil"></i></a></td>
+  </tr>{% empty %}<tr><td colspan="9" class="text-center text-muted py-5">Nenhum corretor cadastrado.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

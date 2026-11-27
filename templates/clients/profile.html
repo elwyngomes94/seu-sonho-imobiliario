@@ -1,0 +1,11 @@
+{% extends "clients/_base.html" %}
+{% block title %}Meus dados — {{ site.company_name }}{% endblock %}
+{% block account %}
+<h1 class="h2 mb-4">Meus dados</h1>
+<div class="form-card">
+  <form method="post" novalidate>{% csrf_token %}{% include "includes/form.html" %}
+    <p class="small text-muted">E-mail de acesso: <strong>{{ user.email }}</strong></p>
+    <div class="d-flex gap-2 flex-wrap"><button class="btn btn-primary" type="submit">Salvar</button><a class="btn btn-outline-navy" href="{% url 'accounts:password_change' %}">Alterar senha</a></div>
+  </form>
+</div>
+{% endblock %}

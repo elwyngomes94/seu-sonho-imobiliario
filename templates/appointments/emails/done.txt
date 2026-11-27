@@ -1,0 +1,9 @@
+{% autoescape off %}Olá, {{ appt.name }}!
+
+Obrigado por visitar o imóvel {{ appt.property.code }} — {{ appt.property.title }}.
+Se quiser fazer uma proposta, tirar dúvidas ou conhecer opções parecidas, é só responder este e-mail ou falar com {{ appt.broker|default:"nossa equipe" }}.
+
+Imóveis semelhantes: {{ SITE_URL }}{% url 'website:search' %}?finalidade={{ appt.property.purpose }}&cidade={{ appt.property.city|urlencode }}
+
+Equipe {{ site.company_name }}
+{% endautoescape %}

@@ -1,0 +1,9 @@
+{% extends "clients/_base.html" %}
+{% block title %}Favoritos — {{ site.company_name }}{% endblock %}
+{% block account %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2"><h1 class="h2 mb-0">Meus favoritos</h1>{% if favorites %}<a class="btn btn-outline-navy btn-sm" href="{% url 'website:compare' %}"><i class="bi bi-layout-three-columns me-1"></i>Abrir comparador</a>{% endif %}</div>
+<div class="row g-4">
+  {% for f in favorites %}{% with p=f.property %}<div class="col-md-6 col-xl-4">{% include "website/partials/property_card.html" %}{% if not p.is_public %}<p class="small text-muted mt-1">Este imóvel não está mais disponível.</p>{% endif %}</div>{% endwith %}
+  {% empty %}<div class="col-12"><div class="bg-white border rounded-4 p-5 text-center"><i class="bi bi-heart fs-1 text-gold"></i><p class="mt-3">Toque no coração dos imóveis para salvá-los aqui.</p><a class="btn btn-primary" href="{% url 'website:search' %}">Buscar imóveis</a></div></div>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Seu perfil foi registrado — {{ site.company_name }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="section-tight">
+  <div class="container">
+    <div class="text-center mx-auto" style="max-width:680px">
+      <div class="success-ico"><i class="bi bi-search-heart"></i></div>
+      <h1 class="h2">Perfil registrado!</h1>
+      <p class="text-muted">Protocolo <span class="protocol fs-6 py-1 px-2">{{ intent.protocol }}</span>. Um corretor vai entrar em contato e você será avisado sempre que um novo imóvel compatível for cadastrado.</p>
+    </div>
+    {% if matches %}
+    <div class="section-head mt-5"><div><span class="eyebrow">Compatibilidade</span><h2 class="mt-2 mb-0">Imóveis que combinam com você agora</h2></div></div>
+    <div class="row g-4">
+      {% for m in matches %}{% with p=m.property %}
+      <div class="col-sm-6 col-lg-4">
+        {% include "website/partials/property_card.html" %}
+        <div class="small mt-2"><span class="status-badge status-confirmed">{{ m.score }}% compatível</span> <span class="text-muted">{{ m.reasons_text }}</span></div>
+      </div>
+      {% endwith %}{% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center bg-soft rounded-4 p-5 mt-5"><p class="mb-0">Ainda não temos imóveis com esse perfil — mas estamos de olho. Você será um dos primeiros a saber.</p></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

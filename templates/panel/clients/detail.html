@@ -1,0 +1,53 @@
+{% extends "panel/base.html" %}
+{% load ssi %}
+{% block title %}{{ client.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1 class="panel-title">{{ client.name }}</h1><small class="text-muted">{{ client.get_interest_type_display }} • origem: {{ client.get_source_display }} • cliente desde {{ client.created_at|date:"d/m/Y" }}</small></div>
+  <div class="d-flex gap-2 flex-wrap">
+    {% if client.contact_phone %}<a class="btn btn-sm btn-whatsapp" target="_blank" rel="noopener" href="{{ client.contact_phone|whatsapp_url }}"><i class="bi bi-whatsapp me-1"></i>WhatsApp</a>{% endif %}
+    {% if client.email %}<a class="btn btn-sm btn-light" href="mailto:{{ client.email }}"><i class="bi bi-envelope me-1"></i>E-mail</a>{% endif %}
+    <a class="btn btn-sm btn-light" href="{% url 'panel_clients:edit' client.pk %}"><i class="bi bi-pencil me-1"></i>Editar</a>
+    <a class="btn btn-sm btn-light" href="{% url 'panel_proposals:create' %}?client={{ client.pk }}"><i class="bi bi-file-earmark-plus me-1"></i>Proposta</a>
+  </div>
+</div>
+<div class="row g-3">
+  <div class="col-xl-4">
+    <div class="card-panel mb-3"><div class="card-head"><h2>Dados</h2></div><div class="card-body small">
+      <p class="mb-1"><strong>Telefone:</strong> {{ client.phone|default:"—" }}</p>
+      <p class="mb-1"><strong>WhatsApp:</strong> {{ client.whatsapp|default:"—" }}</p>
+      <p class="mb-1"><strong>E-mail:</strong> {{ client.email|default:"—" }}</p>
+      <p class="mb-1"><strong>CPF/CNPJ:</strong> {{ client.document|default:"—" }}</p>
+      <p class="mb-1"><strong>Cidade:</strong> {{ client.city|default:"—" }}</p>
+      <p class="mb-1"><strong>Corretor:</strong> {{ client.broker|default:"—" }}</p>
+      <p class="mb-1"><strong>Conta no site:</strong> {{ client.user_id|yesno:"sim,não" }}</p>
+      <p class="mb-0"><strong>Consentimento LGPD:</strong> {{ client.consent_at|date:"d/m/Y H:i"|default:"—" }}</p>
+      {% if client.notes %}<hr><p class="mb-0">{{ client.notes|linebreaksbr }}</p>{% endif %}
+    </div></div>
+    <div class="card-panel mb-3"><div class="card-head"><h2>Oportunidades</h2><a class="small" href="{% url 'panel_crm:create' %}?client={{ client.pk }}">Nova</a></div><div class="card-body">
+      {% for o in opportunities %}<a class="d-flex justify-content-between border-bottom py-2 small" href="{% url 'panel_crm:detail' o.pk %}"><span>{{ o.property.code|default:"Sem imóvel" }}{% if o.expected_value %} • {{ o.expected_value|brl }}{% endif %}</span><span class="status-badge status-{{ o.stage }}">{{ o.get_stage_display }}</span></a>{% empty %}<p class="small text-muted mb-0">Nenhuma.</p>{% endfor %}
+    </div></div>
+    {% if buy_intents %}<div class="card-panel mb-3"><div class="card-head"><h2>Perfis de compra</h2></div><div class="card-body small">{% for i in buy_intents %}<a class="d-block border-bottom py-1" href="{% url 'panel_leads:buy_detail' i.pk %}">{{ i.protocol }} — {{ i.city }} {% if i.max_price %}até {{ i.max_price|brl }}{% endif %}</a>{% endfor %}</div></div>{% endif %}
+    {% if sell_requests %}<div class="card-panel mb-3"><div class="card-head"><h2>Imóveis para captação</h2></div><div class="card-body small">{% for r in sell_requests %}<a class="d-block border-bottom py-1" href="{% url 'panel_leads:sell_detail' r.pk %}">{{ r.protocol }} — {{ r.neighborhood }} <span class="status-badge status-{{ r.status }}">{{ r.get_status_display }}</span></a>{% endfor %}</div></div>{% endif %}
+  </div>
+  <div class="col-xl-8">
+    <div class="card-panel mb-3"><div class="card-head"><h2>Registrar atendimento</h2></div><div class="card-body">
+      {% if open_opportunity %}
+      <form method="post" action="{% url 'panel_crm:add_interaction' open_opportunity.pk %}" class="row g-2">{% csrf_token %}
+        <div class="col-md-3">{{ interaction_form.kind }}</div><div class="col-md-7">{{ interaction_form.description }}</div><div class="col-md-2 d-grid"><button class="btn btn-primary">Salvar</button></div>
+      </form>
+      {% else %}<p class="small text-muted mb-0">Abra uma <a href="{% url 'panel_crm:create' %}?client={{ client.pk }}">oportunidade</a> para registrar atendimentos.</p>{% endif %}
+    </div></div>
+    <div class="card-panel mb-3"><div class="card-head"><h2>Histórico de atendimento</h2></div><div class="card-body"><ul class="timeline">
+      {% for i in interactions %}<li><strong class="small">{{ i.get_kind_display }}</strong> <small>• {{ i.created_at|date:"d/m/Y H:i" }}{% if i.created_by %} • {{ i.created_by }}{% endif %}</small><div class="small">{{ i.description|linebreaksbr }}</div></li>
+      {% empty %}<li class="small text-muted">Sem registros.</li>{% endfor %}
+    </ul></div></div>
+    <div class="row g-3">
+      <div class="col-md-6"><div class="card-panel h-100"><div class="card-head"><h2>Visitas</h2></div><div class="card-body small">{% for a in appointments %}<a class="d-flex justify-content-between border-bottom py-1" href="{% url 'panel_appointments:detail' a.pk %}"><span>{{ a.date|date:"d/m/Y" }} — {{ a.property.code }}</span><span class="status-badge status-{{ a.status }}">{{ a.get_status_display }}</span></a>{% empty %}<span class="text-muted">Nenhuma.</span>{% endfor %}</div></div></div>
+      <div class="col-md-6"><div class="card-panel h-100"><div class="card-head"><h2>Propostas</h2></div><div class="card-body small">{% for p in proposals %}<a class="d-flex justify-content-between border-bottom py-1" href="{% url 'panel_proposals:detail' p.pk %}"><span>{{ p.code }} — {{ p.property.code }}</span><span class="status-badge status-{{ p.status }}">{{ p.get_status_display }}</span></a>{% empty %}<span class="text-muted">Nenhuma.</span>{% endfor %}</div></div></div>
+      <div class="col-md-6"><div class="card-panel h-100"><div class="card-head"><h2>Favoritos</h2></div><div class="card-body small">{% for f in favorites %}<a class="d-block border-bottom py-1" href="{% url 'panel_properties:detail' f.property.pk %}">{{ f.property.code }} — {{ f.property.title|truncatechars:40 }}</a>{% empty %}<span class="text-muted">Nenhum (ou cliente sem conta).</span>{% endfor %}</div></div></div>
+      <div class="col-md-6"><div class="card-panel h-100"><div class="card-head"><h2>Imóveis visualizados</h2></div><div class="card-body small">{% for v in viewed %}<div class="d-flex justify-content-between border-bottom py-1"><span>{{ v.property.code }}</span><span class="text-muted">{{ v.viewed_at|date:"d/m H:i" }}</span></div>{% empty %}<span class="text-muted">Sem dados.</span>{% endfor %}</div></div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

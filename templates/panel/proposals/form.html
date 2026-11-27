@@ -1,0 +1,8 @@
+{% extends "panel/base.html" %}
+{% block title %}Nova proposta{% endblock %}
+{% block content %}
+<div class="page-head"><h1 class="panel-title">Registrar proposta</h1><a class="btn btn-sm btn-light" href="{% url 'panel_proposals:list' %}">Voltar</a></div>
+<div class="card-panel" style="max-width:860px"><div class="card-body">
+  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{% include "includes/form.html" %}<button class="btn btn-primary">Registrar proposta</button></form>
+</div></div>
+{% endblock %}

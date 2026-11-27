@@ -1,0 +1,24 @@
+{% extends "clients/_base.html" %}
+{% load ssi %}
+{% block title %}Solicitações — {{ site.company_name }}{% endblock %}
+{% block account %}
+<h1 class="h2 mb-4">Solicitações e propostas</h1>
+<div class="bg-white border rounded-4 p-4 mb-4">
+  <h2 class="h5">Imóveis que enviei (quero vender)</h2>
+  {% for r in sell_requests %}
+  <div class="d-flex justify-content-between py-2 border-top flex-wrap gap-2"><div><strong>{{ r.protocol }}</strong> — {{ r.get_property_type_display }} em {{ r.neighborhood }}, {{ r.city }}<small class="d-block text-muted">Enviado em {{ r.created_at|date:"d/m/Y" }} • {{ r.photos.count }} foto(s){% if r.broker %} • Corretor(a): {{ r.broker }}{% endif %}</small></div><span class="status-badge status-{{ r.status }}">{{ r.get_status_display }}</span></div>
+  {% empty %}<p class="text-muted mb-0">Nenhum imóvel enviado. <a href="{% url 'website:sell' %}">Quero vender meu imóvel</a></p>{% endfor %}
+</div>
+<div class="bg-white border rounded-4 p-4 mb-4">
+  <h2 class="h5">Perfis de busca (quero comprar)</h2>
+  {% for i in buy_intents %}
+  <div class="d-flex justify-content-between py-2 border-top flex-wrap gap-2"><div><strong>{{ i.protocol }}</strong> — {{ i.get_property_type_display|default:"Qualquer tipo" }} em {{ i.city }}{% if i.max_price %} até {{ i.max_price|brl }}{% endif %}<small class="d-block text-muted">{{ i.neighborhoods|default:"Todos os bairros" }}</small></div><span class="status-badge {% if i.is_active %}status-confirmed{% else %}status-canceled{% endif %}">{% if i.is_active %}Ativo{% else %}Encerrado{% endif %}</span></div>
+  {% empty %}<p class="text-muted mb-0">Nenhum perfil registrado. <a href="{% url 'website:buy' %}">Encomendar imóvel</a></p>{% endfor %}
+</div>
+<div class="bg-white border rounded-4 p-4">
+  <h2 class="h5">Propostas</h2>
+  {% for p in proposals %}
+  <div class="d-flex justify-content-between py-2 border-top flex-wrap gap-2"><div><strong>{{ p.code }}</strong> — {{ p.property.title }}<small class="d-block text-muted">Proposto: {{ p.offered_value|brl }}{% if p.current_value != p.offered_value %} • Em negociação: {{ p.current_value|brl }}{% endif %}</small></div><span class="status-badge status-{{ p.status }}">{{ p.get_status_display }}</span></div>
+  {% empty %}<p class="text-muted mb-0">Nenhuma proposta registrada.</p>{% endfor %}
+</div>
+{% endblock %}

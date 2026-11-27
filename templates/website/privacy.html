@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Política de Privacidade — {{ site.company_name }}{% endblock %}
+{% block content %}
+<section class="section-tight">
+  <div class="container legal" style="max-width:860px">
+    <span class="eyebrow">LGPD — Lei nº 13.709/2018</span>
+    <h1 class="mt-2">Política de Privacidade</h1>
+    <p class="text-muted">Última atualização: {% now "d/m/Y" %}. <em>Modelo base — revise com seu assessor jurídico antes da publicação.</em></p>
+
+    <h2>1. Quem somos</h2>
+    <p>{{ site.company_name }}{% if site.cnpj %}, inscrita no CNPJ {{ site.cnpj }}{% endif %}{% if site.creci %}, CRECI {{ site.creci }}{% endif %}, é a controladora dos dados pessoais tratados neste site e em nossos sistemas de atendimento.{% if site.dpo_name or site.dpo_email %} Encarregado(a) pelo tratamento de dados (DPO): {{ site.dpo_name }} {% if site.dpo_email %}— <a href="mailto:{{ site.dpo_email }}">{{ site.dpo_email }}</a>{% endif %}.{% endif %}</p>
+
+    <h2>2. Quais dados coletamos</h2>
+    <ul>
+      <li><strong>Dados de contato</strong>: nome, e-mail, telefone e WhatsApp informados em formulários (informações, visitas, “quero vender”, “quero comprar”, cadastro).</li>
+      <li><strong>Dados do imóvel</strong>: endereço, características, valores e fotografias enviados por proprietários.</li>
+      <li><strong>Preferências de busca</strong>: cidade, bairros, faixa de preço e características desejadas.</li>
+      <li><strong>Dados de navegação</strong>: imóveis visualizados, favoritos e cookies essenciais de sessão e segurança. Se habilitado, o Google Analytics coleta métricas de uso com IP anonimizado.</li>
+    </ul>
+
+    <h2>3. Para que usamos (finalidades e bases legais)</h2>
+    <ul>
+      <li>Responder solicitações, agendar e confirmar visitas — <em>execução de procedimentos preliminares a contrato</em> (art. 7º, V).</li>
+      <li>Avaliar, anunciar e intermediar a venda ou locação do seu imóvel — <em>execução de contrato</em> (art. 7º, V).</li>
+      <li>Avisar sobre imóveis compatíveis com o seu perfil — <em>consentimento</em> (art. 7º, I), que pode ser revogado a qualquer momento.</li>
+      <li>Cumprir obrigações legais e regulatórias (ex.: registros de intermediação, prevenção à lavagem de dinheiro) — <em>obrigação legal</em> (art. 7º, II).</li>
+      <li>Segurança do site e prevenção a fraudes — <em>legítimo interesse</em> (art. 7º, IX).</li>
+    </ul>
+
+    <h2>4. Compartilhamento</h2>
+    <p>Compartilhamos dados apenas com o corretor responsável pelo seu atendimento, com o proprietário ou interessado na negociação (no limite necessário), com prestadores que operam nossos sistemas (hospedagem, e-mail, WhatsApp Business) sob contrato e com autoridades quando exigido por lei. Não vendemos dados pessoais.</p>
+
+    <h2>5. Por quanto tempo guardamos</h2>
+    <p>Pelo tempo necessário ao atendimento e, após o encerramento, pelos prazos legais aplicáveis (por exemplo, documentos de negociações concluídas). Dados de leads sem negociação são revisados periodicamente e anonimizados.</p>
+
+    <h2>6. Seus direitos</h2>
+    <p>Você pode solicitar confirmação, acesso, correção, portabilidade, anonimização, eliminação e informações sobre compartilhamento, além de revogar o consentimento. Usuários com conta podem baixar seus dados e pedir a exclusão em <a href="{% url 'clients:privacy' %}">Minha conta › Privacidade</a>; qualquer pessoa pode usar o <a href="{% url 'website:data_request' %}">formulário de solicitação</a>. Responderemos em até 15 dias. Dados que precisem ser mantidos por obrigação legal serão preservados pelo prazo exigido e excluídos ao final.</p>
+
+    <h2>7. Segurança</h2>
+    <p>Utilizamos conexão criptografada (HTTPS), senhas protegidas por hash (Argon2/PBKDF2), controle de acesso por perfil, registro de atividades administrativas e proteção contra ataques comuns (CSRF, XSS e injeção de SQL).</p>
+
+    <h2>8. Cookies</h2>
+    <p>Usamos cookies essenciais (sessão, segurança, favoritos e comparador) e, se habilitados, cookies de métricas. Você pode bloqueá-los no navegador; os essenciais são necessários para o funcionamento do site.</p>
+
+    <h2>9. Contato</h2>
+    <p>Dúvidas: {% if site.dpo_email %}<a href="mailto:{{ site.dpo_email }}">{{ site.dpo_email }}</a>{% elif site.email %}<a href="mailto:{{ site.email }}">{{ site.email }}</a>{% else %}pelos canais da página de contato{% endif %}. Você também pode apresentar reclamação à Autoridade Nacional de Proteção de Dados (ANPD).</p>
+  </div>
+</section>
+{% endblock %}

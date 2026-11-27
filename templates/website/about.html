@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load ssi %}
+{% block title %}A imobiliária — {{ site.company_name }}{% endblock %}
+{% block content %}
+<section class="section bg-navy" style="background:linear-gradient(120deg,#061224,#12305A)">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-7">
+        <span class="eyebrow">Sobre nós</span>
+        <h1 class="text-white mt-2">{{ site.about_title }}</h1>
+        <p class="lead" style="color:rgba(255,255,255,.8)">{{ site.about_text|default:"Nascemos com um propósito simples: tratar a compra, a venda e a locação de um imóvel como aquilo que realmente são — a realização de um sonho. Por isso combinamos atendimento humano, conhecimento profundo de cada região e processos transparentes."|linebreaksbr }}</p>
+      </div>
+      <div class="col-lg-5">
+        <div class="row g-3 text-center">
+          <div class="col-6"><div class="p-4 rounded-4" style="background:rgba(255,255,255,.06)"><div class="display-title text-gold" style="font-size:2.6rem;color:var(--gold-400)!important">{{ site.years_experience }}+</div><small style="color:rgba(255,255,255,.7)">anos de mercado</small></div></div>
+          <div class="col-6"><div class="p-4 rounded-4" style="background:rgba(255,255,255,.06)"><div class="display-title" style="font-size:2.6rem;color:var(--gold-400)!important">{{ stats.properties }}</div><small style="color:rgba(255,255,255,.7)">imóveis no catálogo</small></div></div>
+          <div class="col-6"><div class="p-4 rounded-4" style="background:rgba(255,255,255,.06)"><div class="display-title" style="font-size:2.6rem;color:var(--gold-400)!important">{{ stats.brokers }}</div><small style="color:rgba(255,255,255,.7)">corretores</small></div></div>
+          <div class="col-6"><div class="p-4 rounded-4" style="background:rgba(255,255,255,.06)"><div class="display-title" style="font-size:2.6rem;color:var(--gold-400)!important">100%</div><small style="color:rgba(255,255,255,.7)">digital e presencial</small></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-4"><div class="p-4 border rounded-4 h-100"><i class="bi bi-bullseye fs-2 text-gold"></i><h3 class="mt-3">Missão</h3><p class="text-muted mb-0">Conectar pessoas ao lugar certo com segurança, transparência e cuidado em cada etapa.</p></div></div>
+      <div class="col-md-4"><div class="p-4 border rounded-4 h-100"><i class="bi bi-eye fs-2 text-gold"></i><h3 class="mt-3">Visão</h3><p class="text-muted mb-0">Ser a imobiliária mais confiável da região, reconhecida pela experiência que proporciona.</p></div></div>
+      <div class="col-md-4"><div class="p-4 border rounded-4 h-100"><i class="bi bi-gem fs-2 text-gold"></i><h3 class="mt-3">Valores</h3><p class="text-muted mb-0">Ética, proximidade, conhecimento técnico, respeito aos dados e compromisso com o resultado.</p></div></div>
+    </div>
+  </div>
+</section>
+{% if brokers %}
+<section class="section bg-soft">
+  <div class="container">
+    <div class="section-head"><div><span class="eyebrow">Equipe</span><h2 class="mt-2 mb-0">Nossos corretores</h2></div><a class="btn btn-outline-navy" href="{% url 'website:brokers' %}">Ver todos</a></div>
+    <div class="row g-4">{% for b in brokers %}<div class="col-sm-6 col-lg-3">{% include "website/partials/broker_card.html" %}</div>{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+{% if testimonials %}
+<section class="section">
+  <div class="container">
+    <div class="text-center mb-5"><span class="eyebrow">Depoimentos</span><h2 class="mt-2">Quem já realizou o sonho</h2></div>
+    <div class="row g-4">{% for t in testimonials %}<div class="col-md-4"><figure class="testimonial mb-0"><div class="stars mb-2">{{ t.rating|stars }}</div><blockquote>{{ t.text }}</blockquote><figcaption><strong>{{ t.name }}</strong> <small class="text-muted d-block">{{ t.city }}</small></figcaption></figure></div>{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

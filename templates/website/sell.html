@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Quero vender meu imóvel — {{ site.company_name }}{% endblock %}
+{% block meta_description %}Anuncie seu imóvel para venda ou locação com a {{ site.company_name }}: avaliação, fotos profissionais e compradores qualificados.{% endblock %}
+{% block content %}
+<section class="section-tight bg-soft">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-4">
+        <span class="eyebrow">Captação</span>
+        <h1 class="mt-2">Quero vender meu imóvel</h1>
+        <p class="text-muted">Venda ou alugue com quem entende do assunto. Preencha os dados e um especialista entra em contato.</p>
+        <ol class="steps mt-4">
+          <li><strong>Envie os dados e fotos</strong><br><span class="text-muted small">Você recebe um protocolo na hora.</span></li>
+          <li><strong>Avaliação gratuita</strong><br><span class="text-muted small">Um corretor visita e sugere o preço ideal.</span></li>
+          <li><strong>Divulgação qualificada</strong><br><span class="text-muted small">Site, redes e nossa base de compradores compatíveis.</span></li>
+          <li><strong>Negociação segura</strong><br><span class="text-muted small">Acompanhamento jurídico até a escritura.</span></li>
+        </ol>
+      </div>
+      <div class="col-lg-8">
+        <div class="form-card">
+          <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+            {% include "includes/form_errors.html" %}
+            <div class="form-section-title mt-0">Seus dados</div>
+            {% include "includes/field.html" with field=form.name %}
+            <div class="row">
+              <div class="col-md-4">{% include "includes/field.html" with field=form.phone %}</div>
+              <div class="col-md-4">{% include "includes/field.html" with field=form.whatsapp %}</div>
+              <div class="col-md-4">{% include "includes/field.html" with field=form.email %}</div>
+            </div>
+            <div class="form-section-title">O imóvel</div>
+            <div class="row">
+              <div class="col-md-6">{% include "includes/field.html" with field=form.property_type %}</div>
+              <div class="col-md-6">{% include "includes/field.html" with field=form.purpose %}</div>
+              <div class="col-md-4">{% include "includes/field.html" with field=form.zipcode %}</div>
+              <div class="col-md-8">{% include "includes/field.html" with field=form.address %}</div>
+              <div class="col-md-5">{% include "includes/field.html" with field=form.neighborhood %}</div>
+              <div class="col-md-5">{% include "includes/field.html" with field=form.city %}</div>
+              <div class="col-md-2">{% include "includes/field.html" with field=form.state %}</div>
+              <div class="col-md-6">{% include "includes/field.html" with field=form.desired_price %}</div>
+              <div class="col-md-6">{% include "includes/field.html" with field=form.area %}</div>
+              <div class="col-4">{% include "includes/field.html" with field=form.bedrooms %}</div>
+              <div class="col-4">{% include "includes/field.html" with field=form.bathrooms %}</div>
+              <div class="col-4">{% include "includes/field.html" with field=form.parking_spaces %}</div>
+            </div>
+            {% include "includes/field.html" with field=form.description %}
+            {% include "includes/field.html" with field=form.photos %}
+            {% include "includes/field.html" with field=form.website %}
+            {% include "includes/field.html" with field=form.consent %}
+            <button class="btn btn-gold btn-lg w-100" type="submit"><i class="bi bi-send me-1"></i>Enviar meu imóvel</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

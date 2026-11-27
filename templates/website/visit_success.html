@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Visita solicitada — {{ site.company_name }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container text-center" style="max-width:680px">
+    <div class="success-ico"><i class="bi bi-calendar2-check"></i></div>
+    <h1 class="h2">Visita solicitada!</h1>
+    {% if appt %}
+    <p class="lead text-muted">Imóvel <strong>{{ prop.code }}</strong> em <strong>{{ appt.date|date:"l, d \d\e F" }}</strong> às <strong>{{ appt.time|time:"H:i" }}</strong>.</p>
+    {% endif %}
+    <ol class="steps text-start mx-auto mt-4" style="max-width:480px">
+      <li>O corretor confirma a disponibilidade e você recebe a <strong>confirmação</strong> por e-mail.</li>
+      <li>Um dia antes, enviamos um <strong>lembrete</strong> com o endereço.</li>
+      <li>Precisa remarcar? Fale com o corretor ou acompanhe em <a href="{% url 'clients:appointments' %}">Minha conta</a>.</li>
+    </ol>
+    <div class="d-flex gap-2 justify-content-center flex-wrap mt-4">
+      <a class="btn btn-primary" href="{{ prop.get_absolute_url }}">Voltar ao imóvel</a>
+      <a class="btn btn-outline-navy" href="{% url 'website:search' %}">Ver outros imóveis</a>
+      {% if not user.is_authenticated %}<a class="btn btn-gold" href="{% url 'accounts:signup' %}">Criar conta e acompanhar</a>{% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

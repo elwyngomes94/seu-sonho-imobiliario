@@ -1,0 +1,11 @@
+{% extends "panel/base.html" %}
+{% block title %}Mensagens enviadas{% endblock %}
+{% block content %}
+<div class="page-head"><h1 class="panel-title">E-mails e WhatsApp enviados</h1></div>
+<div class="alert alert-info small">O WhatsApp usa a API oficial do WhatsApp Business (Meta). Configure <code>WHATSAPP_*</code> no arquivo <code>.env</code>; enquanto desativado, as mensagens aparecem como “Não enviado”.</div>
+<div class="card-panel"><div class="table-responsive"><table class="table table-panel">
+  <thead><tr><th>Data</th><th>Canal</th><th>Destinatário</th><th>Assunto / modelo</th><th>Status</th><th>Erro</th></tr></thead>
+  <tbody>{% for m in messages_log %}<tr><td class="small text-nowrap">{{ m.created_at|date:"d/m H:i" }}</td><td>{{ m.get_channel_display }}</td><td class="small">{{ m.to }}</td><td class="small">{{ m.subject|default:m.body|truncatechars:60 }}</td><td><span class="status-badge {% if m.status == 'sent' %}status-confirmed{% elif m.status == 'failed' %}status-refused{% else %}status-pending{% endif %}">{{ m.get_status_display }}</span></td><td class="small text-danger">{{ m.error|truncatechars:80 }}</td></tr>{% empty %}<tr><td colspan="6" class="text-muted text-center py-5">Nada enviado ainda.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% include "includes/pagination.html" %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% autoescape off %}Olá, {{ appt.name }}!
+
+Recebemos sua solicitação de visita. O corretor vai verificar a agenda e você receberá a confirmação em breve.
+
+{% include "appointments/emails/_property.txt" %}
+
+Acompanhe suas visitas em {{ SITE_URL }}/minha-conta/visitas/ (com uma conta criada com este e-mail).
+
+Equipe {{ site.company_name }}
+{% endautoescape %}

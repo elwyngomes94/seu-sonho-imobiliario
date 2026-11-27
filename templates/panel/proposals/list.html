@@ -1,0 +1,18 @@
+{% extends "panel/base.html" %}
+{% load ssi %}
+{% block title %}Propostas{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="panel-title">Propostas e negociações</h1><small class="text-muted">{{ open_count }} em andamento • {{ open_total|default:0|brl }} em negociação</small></div>
+  <div class="d-flex gap-2"><form method="get" class="d-flex gap-2"><input class="form-control form-control-sm" name="q" value="{{ request.GET.q }}" placeholder="Código, imóvel, cliente"><select class="form-select form-select-sm" name="status" data-autosubmit><option value="">Todos</option><option value="open" {% if request.GET.status == 'open' %}selected{% endif %}>Em andamento</option>{% for v,l in statuses %}<option value="{{ v }}" {% if request.GET.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></form><a class="btn btn-sm btn-primary" href="{% url 'panel_proposals:create' %}"><i class="bi bi-plus-lg me-1"></i>Nova proposta</a></div></div>
+<div class="card-panel"><div class="table-responsive"><table class="table table-panel">
+  <thead><tr><th>Código</th><th>Imóvel</th><th>Comprador/locatário</th><th>Anunciado</th><th>Proposto</th><th>Em negociação</th><th>Desconto</th><th>Status</th></tr></thead>
+  <tbody>{% for p in proposals %}<tr>
+    <td><a class="fw-bold" href="{% url 'panel_proposals:detail' p.pk %}">{{ p.code }}</a><br><small class="text-muted">{{ p.created_at|date:"d/m/Y" }}</small></td>
+    <td class="small"><a href="{% url 'panel_properties:detail' p.property.pk %}">{{ p.property.code }}</a><br>{{ p.property.title|truncatechars:30 }}</td>
+    <td class="small">{{ p.client }}<br><span class="text-muted">{{ p.broker|default:"" }}</span></td>
+    <td class="small">{{ p.listed_value|brl }}</td><td class="small">{{ p.offered_value|brl }}</td><td class="small fw-bold">{{ p.current_value|brl }}</td><td class="small">{{ p.discount_pct }}%</td>
+    <td><span class="status-badge status-{{ p.status }}">{{ p.get_status_display }}</span></td>
+  </tr>{% empty %}<tr><td colspan="8" class="text-center text-muted py-5">Nenhuma proposta.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% include "includes/pagination.html" %}
+{% endblock %}

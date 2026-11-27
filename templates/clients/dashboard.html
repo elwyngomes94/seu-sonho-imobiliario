@@ -1,0 +1,33 @@
+{% extends "clients/_base.html" %}
+{% load ssi %}
+{% block title %}Minha conta — {{ site.company_name }}{% endblock %}
+{% block account %}
+<h1 class="h2 mb-4">Olá, {{ user.first_name|default:"bem-vindo" }}!</h1>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="stat-card"><strong>{{ favorites|length }}</strong><small class="text-muted">favoritos</small></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card"><strong>{{ appointments|length }}</strong><small class="text-muted">próximas visitas</small></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card"><strong>{{ buy_intents|length }}</strong><small class="text-muted">perfis de busca</small></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card"><strong>{{ proposals|length }}</strong><small class="text-muted">propostas</small></div></div>
+</div>
+<div class="bg-white border rounded-4 p-4 mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h5 mb-0">Próximas visitas</h2><a class="small" href="{% url 'clients:appointments' %}">Ver todas</a></div>
+  {% for a in appointments %}
+  <div class="d-flex justify-content-between align-items-center py-2 border-top flex-wrap gap-2">
+    <div><strong>{{ a.date|date:"d/m/Y" }} às {{ a.time|time:"H:i" }}</strong> — <a href="{{ a.property.get_absolute_url }}">{{ a.property.title }}</a><small class="d-block text-muted">Corretor(a): {{ a.broker|default:"a definir" }}</small></div>
+    <span class="status-badge status-{{ a.status }}">{{ a.get_status_display }}</span>
+  </div>
+  {% empty %}<p class="text-muted mb-0">Nenhuma visita agendada. <a href="{% url 'website:search' %}">Encontre um imóvel</a> e agende online.</p>{% endfor %}
+</div>
+{% if favorites %}
+<h2 class="h5 mb-3">Seus favoritos</h2>
+<div class="row g-3 mb-4">{% for f in favorites|slice:":3" %}{% with p=f.property %}<div class="col-md-4">{% include "website/partials/property_card.html" %}</div>{% endwith %}{% endfor %}</div>
+{% endif %}
+{% if recent_views %}
+<h2 class="h5 mb-3">Vistos recentemente</h2>
+<div class="row g-3">{% for p in recent_views %}<div class="col-md-6 col-xl-3">{% include "website/partials/property_card.html" %}</div>{% endfor %}</div>
+{% endif %}
+<div class="cta-band p-4 mt-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <div><strong>Não achou o que procura?</strong><div class="small text-muted">Registre seu perfil e avisamos quando entrar um imóvel compatível.</div></div>
+  <a class="btn btn-gold" href="{% url 'website:buy' %}">Encomendar imóvel</a>
+</div>
+{% endblock %}

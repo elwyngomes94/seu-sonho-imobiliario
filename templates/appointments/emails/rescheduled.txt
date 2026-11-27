@@ -1,0 +1,10 @@
+{% autoescape off %}Olá, {{ appt.name }}!
+
+Sua visita foi REAGENDADA para o novo horário abaixo.
+
+{% include "appointments/emails/_property.txt" %}
+
+Se o novo horário não for bom para você, é só nos avisar.
+
+Equipe {{ site.company_name }}
+{% endautoescape %}

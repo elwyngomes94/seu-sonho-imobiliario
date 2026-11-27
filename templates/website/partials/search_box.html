@@ -1,0 +1,37 @@
+<form class="search-card" action="{% url 'website:search' %}" method="get" role="search">
+  <div class="search-tabs" role="radiogroup" aria-label="Finalidade">
+    <input type="radio" name="finalidade" id="sf-venda" value="venda" checked><label for="sf-venda">Comprar</label>
+    <input type="radio" name="finalidade" id="sf-aluguel" value="aluguel"><label for="sf-aluguel">Alugar</label>
+  </div>
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label" for="sb-tipo">Tipo</label>
+      <select class="form-select" id="sb-tipo" name="tipo">
+        <option value="">Todos os tipos</option>
+        {% for v, l in types %}<option value="{{ v }}">{{ l }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="sb-cidade">Cidade</label>
+      <select class="form-select" id="sb-cidade" name="cidade">
+        <option value="">Todas as cidades</option>
+        {% for c in cities %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 col-6">
+      <label class="form-label" for="sb-quartos">Quartos</label>
+      <select class="form-select" id="sb-quartos" name="quartos">
+        <option value="">Qualquer</option>
+        <option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option>
+      </select>
+    </div>
+    <div class="col-md-2 col-6">
+      <label class="form-label" for="sb-max">Até (R$)</label>
+      <input class="form-control" id="sb-max" name="preco_max" type="number" min="0" step="10000" placeholder="Sem limite" inputmode="numeric">
+    </div>
+    <div class="col-md-2 d-grid">
+      <button class="btn btn-primary" style="min-height:50px" type="submit"><i class="bi bi-search me-1"></i>Buscar</button>
+    </div>
+  </div>
+  <div class="mt-2 small"><input class="form-control form-control-sm d-inline-block w-auto me-2" name="q" placeholder="ou digite o código (ex.: SSI00012)" aria-label="Código ou palavra-chave"><a href="{% url 'website:search' %}" class="text-muted">Busca avançada <i class="bi bi-arrow-right"></i></a></div>
+</form>

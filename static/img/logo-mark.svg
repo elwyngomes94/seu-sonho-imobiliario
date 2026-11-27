@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SEU SONHO IMOBILIÁRIO">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E4C67A"/>
+      <stop offset="1" stop-color="#B8893A"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#0B1F3A"/>
+  <!-- telhado -->
+  <path d="M12 32 L32 15 L52 32" fill="none" stroke="url(#g)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- corpo da casa -->
+  <path d="M18 30 V49 H46 V30" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- porta em arco (o caminho do sonho) -->
+  <path d="M27.5 49 V41 a4.5 4.5 0 0 1 9 0 V49" fill="url(#g)"/>
+  <!-- estrela do sonho -->
+  <path d="M43 11 l1.6 3.6 3.6 1.6 -3.6 1.6 -1.6 3.6 -1.6 -3.6 -3.6 -1.6 3.6 -1.6z" fill="url(#g)"/>
+</svg>

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static ssi %}
+{% block title %}Comparar imóveis — {{ site.company_name }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="section-tight">
+  <div class="container">
+    <div class="section-head">
+      <div><span class="eyebrow">Comparador</span><h1 class="h2 mt-2 mb-0">Compare lado a lado</h1><p>Até {{ max_items }} imóveis. Veja preço, metragem e diferenciais lado a lado.</p></div>
+      {% if items %}<form method="post" action="{% url 'website:compare_clear' %}">{% csrf_token %}<button class="btn btn-outline-navy btn-sm">Limpar comparador</button></form>{% endif %}
+    </div>
+    {% if items %}
+    <div class="table-responsive border rounded-4">
+      <table class="table compare-table mb-0">
+        <tbody>
+          <tr><th></th>{% for p in items %}<td style="min-width:240px">
+            {% with cover=p.cover %}<a href="{{ p.get_absolute_url }}"><img src="{% if cover %}{{ cover.thumb_url }}{% else %}{% static 'img/no-photo.svg' %}{% endif %}" alt="{{ p.title }}"></a>{% endwith %}
+            <a class="fw-bold d-block mt-2 text-navy" href="{{ p.get_absolute_url }}">{{ p.title }}</a>
+            <span class="code-pill">{{ p.code }}</span>
+            <form method="post" action="{% url 'website:compare_toggle' p.code %}" class="mt-2">{% csrf_token %}<input type="hidden" name="back" value="{% url 'website:compare' %}"><button class="btn btn-link btn-sm text-danger p-0">Remover</button></form>
+          </td>{% endfor %}</tr>
+          <tr><th>Valor</th>{% for p in items %}<td class="fw-bold">{{ p.price|brl }}{% if p.is_rent %}/mês{% endif %}</td>{% endfor %}</tr>
+          <tr><th>Finalidade</th>{% for p in items %}<td>{{ p.get_purpose_display }}</td>{% endfor %}</tr>
+          <tr><th>Tipo</th>{% for p in items %}<td>{{ p.get_property_type_display }}</td>{% endfor %}</tr>
+          <tr><th>Localização</th>{% for p in items %}<td>{{ p.neighborhood }}, {{ p.city }}</td>{% endfor %}</tr>
+          <tr><th>Área total</th>{% for p in items %}<td>{{ p.total_area|area }}</td>{% endfor %}</tr>
+          <tr><th>Área construída</th>{% for p in items %}<td>{{ p.built_area|area }}</td>{% endfor %}</tr>
+          <tr><th>Valor do m²</th>{% for p in items %}<td>{{ p.price_per_m2|default:"—"|brl }}</td>{% endfor %}</tr>
+          <tr><th>Quartos</th>{% for p in items %}<td>{{ p.bedrooms }}</td>{% endfor %}</tr>
+          <tr><th>Suítes</th>{% for p in items %}<td>{{ p.suites }}</td>{% endfor %}</tr>
+          <tr><th>Banheiros</th>{% for p in items %}<td>{{ p.bathrooms }}</td>{% endfor %}</tr>
+          <tr><th>Vagas</th>{% for p in items %}<td>{{ p.parking_spaces }}</td>{% endfor %}</tr>
+          <tr><th>Condomínio</th>{% for p in items %}<td>{% if p.condo_fee %}{{ p.condo_fee|brl }}{% else %}—{% endif %}</td>{% endfor %}</tr>
+          <tr><th>IPTU (ano)</th>{% for p in items %}<td>{% if p.iptu %}{{ p.iptu|brl }}{% else %}—{% endif %}</td>{% endfor %}</tr>
+          <tr><th>Piscina</th>{% for p in items %}<td>{% if p.has_pool %}<i class="bi bi-check-circle-fill text-success"></i>{% else %}<i class="bi bi-dash text-muted"></i>{% endif %}</td>{% endfor %}</tr>
+          <tr><th>Mobiliado</th>{% for p in items %}<td>{% if p.is_furnished %}<i class="bi bi-check-circle-fill text-success"></i>{% else %}<i class="bi bi-dash text-muted"></i>{% endif %}</td>{% endfor %}</tr>
+          {% for f in all_features %}
+          <tr><th>{{ f.name }}</th>{% for p in items %}<td>{% if f in p.features.all %}<i class="bi bi-check-circle-fill text-success"></i>{% else %}<i class="bi bi-dash text-muted"></i>{% endif %}</td>{% endfor %}</tr>
+          {% endfor %}
+          <tr><th></th>{% for p in items %}<td><a class="btn btn-gold btn-sm" href="{% url 'website:schedule_visit' p.code %}">Agendar visita</a></td>{% endfor %}</tr>
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center bg-soft rounded-4 p-5">
+      <i class="bi bi-layout-three-columns fs-1 text-gold"></i>
+      <h2 class="h4 mt-3">Seu comparador está vazio</h2>
+      <p class="text-muted">Use o botão <i class="bi bi-layout-three-columns"></i> nos cards dos imóveis para adicionar até {{ max_items }}.</p>
+      <a class="btn btn-primary" href="{% url 'website:search' %}">Buscar imóveis</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

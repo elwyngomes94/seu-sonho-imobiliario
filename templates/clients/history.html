@@ -1,0 +1,9 @@
+{% extends "clients/_base.html" %}
+{% block title %}Vistos recentemente — {{ site.company_name }}{% endblock %}
+{% block account %}
+<h1 class="h2 mb-4">Imóveis vistos recentemente</h1>
+<div class="bg-white border rounded-4">
+  {% for v in views %}<div class="p-3 {% if not forloop.first %}border-top{% endif %} d-flex justify-content-between flex-wrap gap-2"><a href="{{ v.property.get_absolute_url }}">{{ v.property.code }} — {{ v.property.title }}</a><small class="text-muted">{{ v.viewed_at|date:"d/m/Y H:i" }}</small></div>
+  {% empty %}<p class="p-4 mb-0 text-muted">Nenhum imóvel visualizado com sua conta ainda.</p>{% endfor %}
+</div>
+{% endblock %}

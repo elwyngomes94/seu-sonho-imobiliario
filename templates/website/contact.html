@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load ssi %}
+{% block title %}Contato — {{ site.company_name }}{% endblock %}
+{% block content %}
+<section class="section-tight bg-soft">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <span class="eyebrow">Fale conosco</span>
+        <h1 class="mt-2">Como podemos ajudar?</h1>
+        <p class="text-muted">Responda pelo canal que preferir. Atendemos rapidamente em horário comercial.</p>
+        <ul class="list-unstyled d-grid gap-3 mt-4">
+          {% if site.whatsapp %}<li><a class="btn btn-whatsapp" href="{{ site.whatsapp|whatsapp_url:'Olá! Vim pelo site.' }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1"></i>Chamar no WhatsApp</a></li>{% endif %}
+          {% if site.phone %}<li><i class="bi bi-telephone text-gold me-2"></i>{{ site.phone }}</li>{% endif %}
+          {% if site.email %}<li><i class="bi bi-envelope text-gold me-2"></i><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>{% endif %}
+          {% if site.address %}<li><i class="bi bi-geo-alt text-gold me-2"></i>{{ site.address }} — {{ site.city }}/{{ site.state }}</li>{% endif %}
+          {% if site.business_hours %}<li><i class="bi bi-clock text-gold me-2"></i>{{ site.business_hours }}</li>{% endif %}
+        </ul>
+      </div>
+      <div class="col-lg-7">
+        <div class="form-card">
+          <form method="post" novalidate>{% csrf_token %}
+            {% include "includes/form.html" %}
+            <button class="btn btn-primary btn-lg w-100" type="submit">Enviar mensagem</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

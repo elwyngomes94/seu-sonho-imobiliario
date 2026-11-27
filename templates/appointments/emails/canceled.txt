@@ -1,0 +1,9 @@
+{% autoescape off %}Olá, {{ appt.name }}.
+
+A visita ao imóvel {{ appt.property.code }} marcada para {{ appt.date|date:"d/m/Y" }} às {{ appt.time|time:"H:i" }} foi cancelada.{% if appt.cancel_reason %}
+Motivo: {{ appt.cancel_reason }}{% endif %}
+
+Quer escolher outro horário? {{ SITE_URL }}{% url 'website:schedule_visit' appt.property.code %}
+
+Equipe {{ site.company_name }}
+{% endautoescape %}

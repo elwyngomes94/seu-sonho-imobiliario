@@ -1,0 +1,19 @@
+{% extends "panel/base.html" %}
+{% load ssi %}
+{% block title %}Quero comprar{% endblock %}
+{% block content %}
+<div class="page-head"><h1 class="panel-title">Interessados — “Quero comprar meu imóvel”</h1>
+  <form method="get" class="d-flex gap-2"><input class="form-control form-control-sm" name="q" value="{{ request.GET.q }}" placeholder="Protocolo, nome, cidade, bairro"><select class="form-select form-select-sm" name="active" data-autosubmit><option value="1">Ativos</option><option value="0" {% if request.GET.active == '0' %}selected{% endif %}>Todos</option></select></form></div>
+<div class="card-panel"><div class="table-responsive"><table class="table table-panel">
+  <thead><tr><th>Protocolo</th><th>Interessado</th><th>Procura</th><th>Faixa</th><th>Prazo</th><th>Corretor</th><th class="text-center">Compatíveis</th></tr></thead>
+  <tbody>{% for i in intents %}<tr>
+    <td><a class="fw-bold" href="{% url 'panel_leads:buy_detail' i.pk %}">{{ i.protocol }}</a><br><small class="text-muted">{{ i.created_at|date:"d/m/Y" }}</small></td>
+    <td>{{ i.name }}<br><small>{{ i.phone }}</small></td>
+    <td class="small">{{ i.get_property_type_display|default:"Qualquer tipo" }} • {{ i.get_purpose_display }}<br><span class="text-muted">{{ i.city }}{% if i.neighborhoods %} — {{ i.neighborhoods|truncatechars:40 }}{% endif %}</span></td>
+    <td class="small text-nowrap">{% if i.min_price %}{{ i.min_price|brl }}{% else %}—{% endif %} a {% if i.max_price %}{{ i.max_price|brl }}{% else %}—{% endif %}</td>
+    <td class="small">{{ i.get_timeframe_display }}</td><td class="small">{{ i.broker|default:"—" }}</td>
+    <td class="text-center"><span class="status-badge {% if i.n_matches %}status-confirmed{% endif %}">{{ i.n_matches }}</span></td>
+  </tr>{% empty %}<tr><td colspan="7" class="text-center text-muted py-5">Nenhum interessado.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% include "includes/pagination.html" %}
+{% endblock %}

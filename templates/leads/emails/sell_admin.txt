@@ -1,0 +1,9 @@
+{% autoescape off %}Nova solicitação de captação: {{ req.protocol }}
+
+Proprietário: {{ req.name }} — {{ req.phone }} — {{ req.email }}
+Imóvel: {{ req.get_property_type_display }} para {{ req.get_purpose_display|lower }}
+Endereço: {{ req.address }} — {{ req.neighborhood }}, {{ req.city }}
+Valor pretendido: {{ req.desired_price|default:"não informado" }}
+
+Painel: {{ SITE_URL }}{% url 'panel_leads:sell_detail' req.pk %}
+{% endautoescape %}

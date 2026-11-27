@@ -1,0 +1,18 @@
+{% extends "panel/base.html" %}
+{% load ssi %}
+{% block title %}Pedidos de contato{% endblock %}
+{% block content %}
+<div class="page-head"><h1 class="panel-title">Pedidos de contato e informações</h1><div class="btn-group"><a class="btn btn-sm {% if not request.GET.pending %}btn-primary{% else %}btn-light{% endif %}" href="?">Todos</a><a class="btn btn-sm {% if request.GET.pending %}btn-primary{% else %}btn-light{% endif %}" href="?pending=1">Aguardando retorno</a></div></div>
+<div class="card-panel"><div class="table-responsive"><table class="table table-panel">
+  <thead><tr><th>Recebido</th><th>Contato</th><th>Imóvel</th><th>Mensagem</th><th>Corretor</th><th>Atendido</th></tr></thead>
+  <tbody>{% for c in contacts %}<tr>
+    <td class="small text-nowrap">{{ c.created_at|date:"d/m H:i" }}<br><span class="text-muted">{{ c.get_kind_display }}</span></td>
+    <td>{% if c.client %}<a class="fw-bold" href="{% url 'panel_clients:detail' c.client.pk %}">{{ c.name }}</a>{% else %}<strong>{{ c.name }}</strong>{% endif %}<br><small>{{ c.phone }} {% if c.phone %}<a target="_blank" rel="noopener" href="{{ c.phone|whatsapp_url }}"><i class="bi bi-whatsapp text-success"></i></a>{% endif %} • {{ c.email }}</small></td>
+    <td class="small">{% if c.property %}<a href="{% url 'panel_properties:detail' c.property.pk %}">{{ c.property.code }}</a>{% else %}—{% endif %}</td>
+    <td class="small" style="max-width:360px">{{ c.message|truncatechars:160 }}</td>
+    <td class="small">{{ c.broker|default:"—" }}</td>
+    <td><form method="post" action="{% url 'panel_leads:contact_handled' c.pk %}">{% csrf_token %}{% if request.GET.pending %}<input type="hidden" name="pending" value="1">{% endif %}<button class="btn btn-sm {% if c.handled %}btn-success{% else %}btn-outline-secondary{% endif %}">{% if c.handled %}<i class="bi bi-check2"></i> Sim{% else %}Marcar{% endif %}</button></form></td>
+  </tr>{% empty %}<tr><td colspan="6" class="text-center text-muted py-5">Nenhum pedido.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% include "includes/pagination.html" %}
+{% endblock %}

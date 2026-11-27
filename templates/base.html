@@ -1,0 +1,166 @@
+{% load static ssi %}<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}{{ site.company_name }} — {{ site.slogan }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Casas, apartamentos, terrenos e imóveis comerciais para comprar e alugar. {{ site.company_name }}: {{ site.slogan }}{% endblock %}">
+  <link rel="canonical" href="{% block canonical %}{{ SITE_URL }}{{ request.path }}{% endblock %}">
+  <meta name="theme-color" content="#0B1F3A">
+  {% if GSC_VERIFICATION %}<meta name="google-site-verification" content="{{ GSC_VERIFICATION }}">{% endif %}
+  <meta property="og:site_name" content="{{ site.company_name }}">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}{{ site.company_name }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ site.slogan }}{% endblock %}">
+  <meta property="og:url" content="{{ SITE_URL }}{{ request.path }}">
+  <meta property="og:image" content="{% block og_image %}{{ SITE_URL }}{% static 'img/hero-house.svg' %}{% endblock %}">
+  <meta name="twitter:card" content="summary_large_image">
+  {% block robots %}{% endblock %}
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{% static 'css/site.css' %}" rel="stylesheet">
+  {% block extra_head %}{% endblock %}
+  {% if GA_ID %}
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ GA_ID }}"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ GA_ID|escapejs }}',{anonymize_ip:true});</script>
+  {% endif %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<a class="visually-hidden-focusable position-absolute p-2 bg-white" href="#conteudo">Ir para o conteúdo</a>
+
+<div class="topbar d-none d-md-block">
+  <div class="container d-flex justify-content-between align-items-center py-2">
+    <div class="d-flex gap-4">
+      {% if site.phone %}<span><i class="bi bi-telephone me-1"></i>{{ site.phone }}</span>{% endif %}
+      {% if site.email %}<a href="mailto:{{ site.email }}"><i class="bi bi-envelope me-1"></i>{{ site.email }}</a>{% endif %}
+      {% if site.business_hours %}<span><i class="bi bi-clock me-1"></i>{{ site.business_hours }}</span>{% endif %}
+    </div>
+    <div class="d-flex gap-3">
+      {% if site.creci %}<span>CRECI {{ site.creci }}</span>{% endif %}
+      {% if site.instagram %}<a href="{{ site.instagram }}" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>{% endif %}
+      {% if site.facebook %}<a href="{{ site.facebook }}" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>{% endif %}
+      {% if site.youtube %}<a href="{{ site.youtube }}" target="_blank" rel="noopener" aria-label="YouTube"><i class="bi bi-youtube"></i></a>{% endif %}
+    </div>
+  </div>
+</div>
+
+<header class="site-header">
+  <nav class="navbar navbar-expand-lg py-2" aria-label="Navegação principal">
+    <div class="container">
+      <a class="navbar-brand p-0" href="{% url 'website:home' %}" aria-label="{{ site.company_name }} — página inicial">{% include "includes/brand.html" %}</a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Abrir menu">
+        <i class="bi bi-list fs-2"></i>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        {% with p=request.path %}
+        <ul class="navbar-nav mx-auto gap-lg-1">
+          <li class="nav-item"><a class="nav-link {% if p == '/imoveis/' and request.GET.finalidade == 'venda' %}active{% endif %}" href="{% url 'website:search' %}?finalidade=venda">Comprar</a></li>
+          <li class="nav-item"><a class="nav-link {% if p == '/imoveis/' and request.GET.finalidade == 'aluguel' %}active{% endif %}" href="{% url 'website:search' %}?finalidade=aluguel">Alugar</a></li>
+          <li class="nav-item"><a class="nav-link {% if '/quero-vender' in p %}active{% endif %}" href="{% url 'website:sell' %}">Quero vender</a></li>
+          <li class="nav-item"><a class="nav-link {% if '/quero-comprar' in p %}active{% endif %}" href="{% url 'website:buy' %}">Encomende seu imóvel</a></li>
+          <li class="nav-item"><a class="nav-link {% if '/corretores' in p %}active{% endif %}" href="{% url 'website:brokers' %}">Corretores</a></li>
+          <li class="nav-item"><a class="nav-link {% if p == '/sobre/' %}active{% endif %}" href="{% url 'website:about' %}">A imobiliária</a></li>
+          <li class="nav-item"><a class="nav-link {% if p == '/contato/' %}active{% endif %}" href="{% url 'website:contact' %}">Contato</a></li>
+        </ul>
+        {% endwith %}
+        <div class="nav-cta">
+          {% if user.is_authenticated %}
+            {% if user_is_admin or user_broker %}
+              <a class="btn btn-outline-navy btn-sm" href="{% url 'panel_reports:dashboard' %}"><i class="bi bi-speedometer2 me-1"></i>Painel</a>
+            {% else %}
+              <a class="btn btn-outline-navy btn-sm position-relative" href="{% url 'clients:favorites' %}"><i class="bi bi-heart me-1"></i>Favoritos</a>
+              <a class="btn btn-primary btn-sm" href="{% url 'clients:dashboard' %}"><i class="bi bi-person me-1"></i>Minha conta</a>
+            {% endif %}
+          {% else %}
+            <a class="btn btn-outline-navy btn-sm" href="{% url 'accounts:login' %}">Entrar</a>
+            <a class="btn btn-gold btn-sm" href="{% url 'accounts:signup' %}">Criar conta</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+
+{% include "includes/messages.html" %}
+
+<main id="conteudo">{% block content %}{% endblock %}</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <a href="{% url 'website:home' %}" class="d-inline-block mb-3" aria-label="Página inicial">{% include "includes/brand.html" %}</a>
+        <p class="mb-3">{{ site.slogan }}</p>
+        {% if site.creci %}<p class="small mb-1">CRECI {{ site.creci }}{% if site.cnpj %} • CNPJ {{ site.cnpj }}{% endif %}</p>{% endif %}
+        <div class="social mt-3">
+          {% if site.instagram %}<a href="{{ site.instagram }}" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>{% endif %}
+          {% if site.facebook %}<a href="{{ site.facebook }}" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>{% endif %}
+          {% if site.linkedin %}<a href="{{ site.linkedin }}" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>{% endif %}
+          {% if site.youtube %}<a href="{{ site.youtube }}" target="_blank" rel="noopener" aria-label="YouTube"><i class="bi bi-youtube"></i></a>{% endif %}
+          {% if site.tiktok %}<a href="{{ site.tiktok }}" target="_blank" rel="noopener" aria-label="TikTok"><i class="bi bi-tiktok"></i></a>{% endif %}
+          {% if site.whatsapp %}<a href="{{ site.whatsapp|whatsapp_url }}" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>{% endif %}
+        </div>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Imóveis</h6>
+        <ul class="list-unstyled d-grid gap-2">
+          <li><a href="{% url 'website:search' %}?finalidade=venda">À venda</a></li>
+          <li><a href="{% url 'website:search' %}?finalidade=aluguel">Para alugar</a></li>
+          <li><a href="{% url 'website:search' %}?tipo=apartamento">Apartamentos</a></li>
+          <li><a href="{% url 'website:search' %}?tipo=casa">Casas</a></li>
+          <li><a href="{% url 'website:search' %}?tipo=terreno">Terrenos</a></li>
+          <li><a href="{% url 'website:search' %}?tipo=comercial&tipo=sala&tipo=galpao">Comerciais</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Serviços</h6>
+        <ul class="list-unstyled d-grid gap-2">
+          <li><a href="{% url 'website:sell' %}">Quero vender</a></li>
+          <li><a href="{% url 'website:buy' %}">Quero comprar</a></li>
+          <li><a href="{% url 'website:compare' %}">Comparar imóveis</a></li>
+          <li><a href="{% url 'website:brokers' %}">Nossos corretores</a></li>
+          <li><a href="{% url 'website:about' %}">A imobiliária</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4">
+        <h6>Atendimento</h6>
+        <ul class="list-unstyled d-grid gap-2">
+          {% if site.address %}<li><i class="bi bi-geo-alt me-2 text-gold"></i>{{ site.address }}{% if site.city %} — {{ site.city }}/{{ site.state }}{% endif %}</li>{% endif %}
+          {% if site.phone %}<li><i class="bi bi-telephone me-2 text-gold"></i>{{ site.phone }}</li>{% endif %}
+          {% if site.email %}<li><i class="bi bi-envelope me-2 text-gold"></i><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>{% endif %}
+          {% if site.business_hours %}<li><i class="bi bi-clock me-2 text-gold"></i>{{ site.business_hours }}</li>{% endif %}
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom d-flex flex-wrap justify-content-between gap-2">
+      <span>© {% now "Y" %} {{ site.company_name }}. Todos os direitos reservados.</span>
+      <span class="d-flex gap-3 flex-wrap">
+        <a href="{% url 'website:privacy' %}">Política de Privacidade</a>
+        <a href="{% url 'website:terms' %}">Termos de Uso</a>
+        <a href="{% url 'website:data_request' %}">Seus dados (LGPD)</a>
+      </span>
+    </div>
+  </div>
+</footer>
+
+<div id="compare-bar" class="compare-bar {% if not compare_ids %}d-none{% endif %}">
+  <span><i class="bi bi-layout-three-columns me-2 text-gold"></i><span data-compare-count>{{ compare_ids|length }}</span> no comparador</span>
+  <a class="btn btn-gold btn-sm" href="{% url 'website:compare' %}">Comparar</a>
+</div>
+
+{% block whatsapp %}
+{% if site.whatsapp %}
+<a class="whatsapp-float" href="{{ site.whatsapp|whatsapp_url:'Olá! Vim pelo site e gostaria de atendimento.' }}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp"><i class="bi bi-whatsapp"></i></a>
+{% endif %}
+{% endblock %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="{% static 'js/site.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

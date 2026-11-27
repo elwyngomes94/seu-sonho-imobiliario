@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% load static ssi %}
+{% block extra_head %}{% ld_json organization_ld %}{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-bg" style="background-image:url('{% if site.hero_image %}{{ site.hero_image.url }}{% else %}{% static 'img/hero-house.svg' %}{% endif %}')" role="img" aria-label="Fachada de imóvel ao entardecer"></div>
+  <div class="container py-5">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="eyebrow">{{ site.company_name }}</span>
+        <h1 class="mt-3 mb-3">Encontre seu lugar. <em>Realize seu sonho.</em></h1>
+        <p class="lead">{{ site.hero_subtitle }}</p>
+        <div class="d-flex gap-2 flex-wrap mt-4">
+          <a href="{% url 'website:search' %}?finalidade=venda" class="btn btn-gold btn-lg">Ver imóveis à venda</a>
+          <a href="{% url 'website:sell' %}" class="btn btn-ghost-light btn-lg">Quero vender meu imóvel</a>
+        </div>
+        <div class="hero-stats">
+          <div><strong>{{ stats.properties }}</strong><span>imóveis disponíveis</span></div>
+          <div><strong>{{ stats.brokers }}</strong><span>corretores especialistas</span></div>
+          <div><strong>{{ site.years_experience }}+</strong><span>anos realizando sonhos</span></div>
+        </div>
+      </div>
+      <div class="col-lg-6">{% include "website/partials/search_box.html" %}</div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight bg-soft">
+  <div class="container">
+    <div class="row g-3">
+      {% for c in categories %}
+      <div class="col-6 col-lg-3 reveal">
+        <a class="category-card" href="{% url 'website:search' %}?{{ c.qs }}">
+          <span class="ico"><i class="bi bi-{{ c.icon }}"></i></span>
+          <span><strong>{{ c.label }}</strong><small>{{ c.n }} disponíve{{ c.n|pluralize:"l,is" }}</small></span>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if featured %}
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <div><span class="eyebrow">Seleção especial</span><h2 class="mt-2 mb-0">Imóveis em destaque</h2><p>Escolhidos a dedo pela nossa equipe.</p></div>
+      <a href="{% url 'website:search' %}" class="btn btn-outline-navy">Ver todos</a>
+    </div>
+    <div class="row g-4">
+      {% for p in featured %}<div class="col-md-6 col-lg-4 reveal">{% include "website/partials/property_card.html" %}</div>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section {% if featured %}bg-soft{% endif %}">
+  <div class="container">
+    <div class="section-head reveal">
+      <div><span class="eyebrow">Novidades</span><h2 class="mt-2 mb-0">Recém-chegados</h2><p>Os imóveis cadastrados mais recentemente.</p></div>
+      <a href="{% url 'website:search' %}?ordenar=recentes" class="btn btn-outline-navy">Mais recentes</a>
+    </div>
+    <div class="row g-4">
+      {% for p in recent %}<div class="col-sm-6 col-lg-3 reveal">{% include "website/partials/property_card.html" %}</div>
+      {% empty %}<p class="text-muted">Em breve novos imóveis por aqui.</p>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-6">
+        <div class="section-head reveal"><div><span class="eyebrow">Comprar</span><h2 class="mt-2 mb-0">À venda</h2></div>
+          <a href="{% url 'website:search' %}?finalidade=venda" class="small fw-bold">Ver todos <i class="bi bi-arrow-right"></i></a></div>
+        <div class="row g-3">{% for p in for_sale %}<div class="col-sm-6 reveal">{% include "website/partials/property_card.html" %}</div>{% empty %}<p class="text-muted">Nenhum imóvel à venda no momento.</p>{% endfor %}</div>
+      </div>
+      <div class="col-lg-6">
+        <div class="section-head reveal"><div><span class="eyebrow">Alugar</span><h2 class="mt-2 mb-0">Para alugar</h2></div>
+          <a href="{% url 'website:search' %}?finalidade=aluguel" class="small fw-bold">Ver todos <i class="bi bi-arrow-right"></i></a></div>
+        <div class="row g-3">{% for p in for_rent %}<div class="col-sm-6 reveal">{% include "website/partials/property_card.html" %}</div>{% empty %}<p class="text-muted">Nenhum imóvel para alugar no momento.</p>{% endfor %}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container">
+    <div class="about-band p-4 p-lg-5 reveal">
+      <div class="row g-5 align-items-center position-relative" style="z-index:1">
+        <div class="col-lg-6">
+          <span class="eyebrow">A imobiliária</span>
+          <h2 class="mt-2">{{ site.about_title }}</h2>
+          <p class="mb-4">{{ site.about_text|default:"Unimos conhecimento profundo do mercado local, atendimento próximo e tecnologia para que cada família encontre o lugar certo — e cada proprietário faça o melhor negócio."|linebreaksbr }}</p>
+          <a href="{% url 'website:about' %}" class="btn btn-gold">Conheça nossa história</a>
+        </div>
+        <div class="col-lg-6">
+          <div class="row g-4">
+            <div class="col-sm-6 value-item"><i class="bi bi-shield-check"></i><div><h6 class="text-white mb-1">Segurança jurídica</h6><p class="small mb-0">Documentação analisada em cada negociação.</p></div></div>
+            <div class="col-sm-6 value-item"><i class="bi bi-geo"></i><div><h6 class="text-white mb-1">Especialistas locais</h6><p class="small mb-0">Corretores que conhecem cada bairro.</p></div></div>
+            <div class="col-sm-6 value-item"><i class="bi bi-stars"></i><div><h6 class="text-white mb-1">Imóveis compatíveis</h6><p class="small mb-0">Cruzamos seu perfil com novos imóveis.</p></div></div>
+            <div class="col-sm-6 value-item"><i class="bi bi-calendar2-check"></i><div><h6 class="text-white mb-1">Visitas sem espera</h6><p class="small mb-0">Agende online, confirmação rápida.</p></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if brokers %}
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <div><span class="eyebrow">Equipe</span><h2 class="mt-2 mb-0">Quem vai cuidar do seu sonho</h2><p>Corretores credenciados, com atuação regional e especialidades.</p></div>
+      <a href="{% url 'website:brokers' %}" class="btn btn-outline-navy">Toda a equipe</a>
+    </div>
+    <div class="row g-4">
+      {% for b in brokers %}<div class="col-sm-6 col-lg-3 reveal">{% include "website/partials/broker_card.html" %}</div>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if testimonials %}
+<section class="section bg-soft">
+  <div class="container">
+    <div class="text-center mb-5 reveal"><span class="eyebrow">Depoimentos</span><h2 class="mt-2">Sonhos que ajudamos a realizar</h2></div>
+    <div class="row g-4">
+      {% for t in testimonials %}
+      <div class="col-md-6 col-lg-4 reveal">
+        <figure class="testimonial mb-0">
+          <div class="stars mb-2" aria-label="Nota {{ t.rating }} de 5">{{ t.rating|stars }}</div>
+          <blockquote class="mb-3">{{ t.text }}</blockquote>
+          <figcaption class="d-flex align-items-center gap-2">
+            {% if t.photo %}<img class="avatar" src="{{ t.photo.url }}" alt="" style="width:44px;height:44px">{% else %}<span class="avatar" style="width:44px;height:44px">{{ t.name|initials }}</span>{% endif %}
+            <span><strong class="d-block">{{ t.name }}</strong><small class="text-muted">{{ t.city }}</small></span>
+          </figcaption>
+        </figure>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section-tight">
+  <div class="container">
+    <div class="cta-band p-4 p-lg-5 reveal">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-8">
+          <h2 class="mb-2">Tem um imóvel para vender ou alugar?</h2>
+          <p class="text-muted mb-0">Cadastre em 3 minutos. Avaliamos, fotografamos e divulgamos para compradores já qualificados.</p>
+        </div>
+        <div class="col-lg-4 text-lg-end d-flex gap-2 justify-content-lg-end flex-wrap">
+          <a href="{% url 'website:sell' %}" class="btn btn-primary btn-lg">Anunciar meu imóvel</a>
+          <a href="{% url 'website:buy' %}" class="btn btn-outline-navy btn-lg">Encomendar imóvel</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

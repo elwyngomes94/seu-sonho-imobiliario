@@ -1,0 +1,16 @@
+{% extends "clients/_base.html" %}
+{% block title %}Privacidade — {{ site.company_name }}{% endblock %}
+{% block account %}
+<h1 class="h2 mb-2">Privacidade e seus dados</h1>
+<p class="text-muted mb-4">Você controla seus dados pessoais, conforme a LGPD. Consulte a <a href="{% url 'website:privacy' %}">Política de Privacidade</a>.</p>
+<div class="row g-4">
+  <div class="col-md-6"><div class="form-card h-100"><h2 class="h5"><i class="bi bi-download text-gold me-1"></i>Baixar meus dados</h2><p class="small text-muted">Arquivo JSON com cadastro, favoritos, visitas, solicitações e propostas (direito de acesso e portabilidade).</p><a class="btn btn-outline-navy" href="{% url 'clients:export_data' %}">Baixar arquivo</a></div></div>
+  <div class="col-md-6"><div class="form-card h-100"><h2 class="h5"><i class="bi bi-trash text-gold me-1"></i>Solicitar exclusão</h2>
+    <form method="post" novalidate>{% csrf_token %}{% include "includes/form.html" %}<button class="btn btn-outline-danger" type="submit">Enviar solicitação</button></form></div></div>
+</div>
+{% if requests %}
+<div class="bg-white border rounded-4 p-4 mt-4"><h2 class="h6">Minhas solicitações</h2>
+  {% for r in requests %}<div class="d-flex justify-content-between border-top py-2"><span>{{ r.created_at|date:"d/m/Y" }}{% if r.response %} — {{ r.response }}{% endif %}</span><span class="status-badge">{{ r.get_status_display }}</span></div>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "panel/base.html" %}
+{% load ssi %}
+{% block title %}{{ broker_obj.full_name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="d-flex align-items-center gap-3">{% if broker_obj.photo %}<img class="avatar" src="{{ broker_obj.photo.url }}" alt="">{% else %}<span class="avatar">{{ broker_obj.full_name|initials }}</span>{% endif %}<div><h1 class="panel-title">{{ broker_obj.full_name }}</h1><small class="text-muted">CRECI {{ broker_obj.creci }} • {{ broker_obj.region }}</small></div></div>
+  <div class="d-flex gap-2">{% if is_admin %}<a class="btn btn-sm btn-primary" href="{% url 'panel_brokers:edit' broker_obj.pk %}">Editar</a>{% endif %}<a class="btn btn-sm btn-light" href="{{ broker_obj.get_absolute_url }}" target="_blank" rel="noopener">Página pública</a></div></div>
+{% if perf %}
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-2"><div class="kpi"><span><strong>{{ perf.properties }}</strong><small>Imóveis ativos</small></span></div></div>
+  <div class="col-6 col-md-2"><div class="kpi"><span><strong>{{ perf.clients }}</strong><small>Clientes</small></span></div></div>
+  <div class="col-6 col-md-2"><div class="kpi"><span><strong>{{ perf.visits_done }}</strong><small>Visitas realizadas</small></span></div></div>
+  <div class="col-6 col-md-2"><div class="kpi"><span><strong>{{ perf.proposals }}</strong><small>Propostas</small></span></div></div>
+  <div class="col-6 col-md-2"><div class="kpi green"><span><strong>{{ perf.won }}</strong><small>Negócios fechados</small></span></div></div>
+  <div class="col-6 col-md-2"><div class="kpi gold"><span><strong>{{ perf.conversion }}%</strong><small>Conversão</small></span></div></div>
+</div>
+{% endif %}
+<div class="row g-3">
+  <div class="col-lg-8"><div class="card-panel"><div class="card-head"><h2>Imóveis vinculados</h2><a class="small" href="{% url 'panel_properties:list' %}?broker={{ broker_obj.pk }}">Ver todos</a></div><div class="table-responsive"><table class="table table-panel"><tbody>
+    {% for p in properties %}<tr><td><a href="{% url 'panel_properties:detail' p.pk %}">{{ p.code }}</a> — {{ p.title|truncatechars:50 }}</td><td>{{ p.price|brl }}</td><td><span class="status-badge status-{{ p.status }}">{{ p.get_status_display }}</span></td></tr>{% empty %}<tr><td class="text-muted p-3">Nenhum imóvel.</td></tr>{% endfor %}
+  </tbody></table></div></div></div>
+  <div class="col-lg-4"><div class="card-panel mb-3"><div class="card-body small">
+    <p class="mb-1"><i class="bi bi-telephone text-gold me-1"></i>{{ broker_obj.phone }}</p><p class="mb-1"><i class="bi bi-whatsapp text-gold me-1"></i>{{ broker_obj.whatsapp|default:"—" }}</p><p class="mb-3"><i class="bi bi-envelope text-gold me-1"></i>{{ broker_obj.email }}</p>
+    <p class="mb-1">Pode cadastrar imóveis: <strong>{{ broker_obj.can_create_properties|yesno:"sim,não" }}</strong></p><p class="mb-1">Publica sem aprovação: <strong>{{ broker_obj.can_publish_properties|yesno:"sim,não" }}</strong></p>
+    <p class="mb-0">Acesso ao sistema: <strong>{% if broker_obj.user %}{{ broker_obj.user.email }}{% else %}não configurado{% endif %}</strong></p>
+  </div></div>
+  <div class="card-panel"><div class="card-head"><h2>Indisponibilidades</h2><a class="small" href="{% url 'panel_brokers:timeoff_create' %}">Adicionar</a></div><div class="card-body small">{% for t in time_off %}<div class="border-bottom py-1">{{ t.start|date:"d/m H:i" }} → {{ t.end|date:"d/m H:i" }} <span class="text-muted">{{ t.reason }}</span></div>{% empty %}<span class="text-muted">Nenhuma registrada.</span>{% endfor %}</div></div></div>
+</div>
+{% endblock %}

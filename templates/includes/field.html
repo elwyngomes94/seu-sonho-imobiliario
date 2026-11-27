@@ -1,0 +1,20 @@
+{% if field.is_hidden %}{{ field }}{% elif field.name == "website" %}<div class="hp-field" aria-hidden="true"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>{% else %}
+<div class="mb-3 {{ wrap|default:'' }}">
+  {% if field.widget_type == "checkbox" %}
+    <div class="form-check">
+      {{ field }}
+      <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    </div>
+  {% elif field.widget_type == "checkboxselectmultiple" or field.widget_type == "radioselect" %}
+    <span class="form-label d-block">{{ field.label }}</span>
+    <div class="chip-group">
+      {% for opt in field %}{{ opt.tag }}<label for="{{ opt.id_for_label }}">{{ opt.choice_label }}</label>{% endfor %}
+    </div>
+  {% else %}
+    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="text-danger" aria-hidden="true">*</span>{% endif %}</label>
+    {{ field }}
+  {% endif %}
+  {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+  {% for e in field.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+</div>
+{% endif %}

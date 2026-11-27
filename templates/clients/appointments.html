@@ -1,0 +1,25 @@
+{% extends "clients/_base.html" %}
+{% load ssi %}
+{% block title %}Minhas visitas — {{ site.company_name }}{% endblock %}
+{% block account %}
+<h1 class="h2 mb-4">Minhas visitas</h1>
+<div class="bg-white border rounded-4">
+  {% for a in appointments %}
+  <div class="p-3 {% if not forloop.first %}border-top{% endif %} d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <span class="status-badge status-{{ a.status }}">{{ a.get_status_display }}</span>
+      <div class="fw-bold mt-1">{{ a.date|date:"l, d/m/Y" }} às {{ a.time|time:"H:i" }}</div>
+      <a href="{{ a.property.get_absolute_url }}">{{ a.property.code }} — {{ a.property.title }}</a>
+      <small class="d-block text-muted">{{ a.property.public_address }} • Corretor(a): {{ a.broker|default:"a definir" }}</small>
+      {% if a.cancel_reason and a.status == 'canceled' %}<small class="d-block text-muted">Motivo: {{ a.cancel_reason }}</small>{% endif %}
+    </div>
+    <div class="d-flex gap-2">
+      {% if a.broker %}<a class="btn btn-whatsapp btn-sm" target="_blank" rel="noopener" href="{{ a.broker.whatsapp_number|whatsapp_url }}"><i class="bi bi-whatsapp"></i> Corretor</a>{% endif %}
+      {% if a.is_active and not a.is_past %}
+      <form method="post" action="{% url 'clients:cancel_appointment' a.pk %}" onsubmit="return confirm('Cancelar esta visita?')">{% csrf_token %}<button class="btn btn-outline-danger btn-sm">Cancelar</button></form>
+      {% endif %}
+    </div>
+  </div>
+  {% empty %}<p class="p-4 mb-0 text-muted">Você ainda não agendou visitas.</p>{% endfor %}
+</div>
+{% endblock %}

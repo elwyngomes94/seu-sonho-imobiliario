@@ -1,0 +1,40 @@
+{% extends "panel/base.html" %}
+{% load ssi %}
+{% block title %}{{ proposal.code }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 class="panel-title">Proposta {{ proposal.code }}</h1><span class="status-badge status-{{ proposal.status }}">{{ proposal.get_status_display }}</span> <small class="text-muted">{{ proposal.get_kind_display }} • criada em {{ proposal.created_at|date:"d/m/Y" }}</small></div><a class="btn btn-sm btn-light" href="{% url 'panel_proposals:list' %}">Voltar</a></div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3"><div class="kpi"><span><strong>{{ proposal.listed_value|brl }}</strong><small>Valor anunciado</small></span></div></div>
+  <div class="col-6 col-md-3"><div class="kpi"><span><strong>{{ proposal.offered_value|brl }}</strong><small>Valor proposto</small></span></div></div>
+  <div class="col-6 col-md-3"><div class="kpi gold"><span><strong>{{ proposal.current_value|brl }}</strong><small>Em negociação</small></span></div></div>
+  <div class="col-6 col-md-3"><div class="kpi"><span><strong>{{ proposal.discount_pct }}%</strong><small>Diferença do anunciado</small></span></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-xl-7">
+    <div class="card-panel mb-3"><div class="card-body small row g-3">
+      <div class="col-md-6"><strong class="d-block text-muted text-uppercase" style="font-size:.7rem">Imóvel</strong><a class="fw-bold" href="{% url 'panel_properties:detail' proposal.property.pk %}">{{ proposal.property.code }}</a> — {{ proposal.property.title }}<br>Proprietário: {{ proposal.property.owner|default:"—" }}</div>
+      <div class="col-md-6"><strong class="d-block text-muted text-uppercase" style="font-size:.7rem">Comprador / locatário</strong><a class="fw-bold" href="{% url 'panel_clients:detail' proposal.client.pk %}">{{ proposal.client }}</a><br>{{ proposal.client.contact_phone }} • {{ proposal.client.email }}<br>Corretor: {{ proposal.broker|default:"—" }}</div>
+      <div class="col-md-6"><strong>Entrada/sinal:</strong> {{ proposal.down_payment|default:"—"|brl }}<br><strong>Pagamento:</strong> {{ proposal.payment_method|default:"—" }}<br><strong>Validade:</strong> {{ proposal.valid_until|date:"d/m/Y"|default:"—" }}</div>
+      <div class="col-md-6"><strong>Condições:</strong><br>{{ proposal.conditions|default:"—"|linebreaksbr }}</div>
+    </div></div>
+    <div class="card-panel mb-3"><div class="card-head"><h2>Histórico da negociação</h2></div><div class="card-body"><ul class="timeline">
+      {% for e in events %}<li><strong class="small">{{ e.get_status_display }}</strong>{% if e.value %} — <strong>{{ e.value|brl }}</strong>{% endif %} <small>• {{ e.get_side_display }} • {{ e.created_at|date:"d/m/Y H:i" }}{% if e.user %} • {{ e.user }}{% endif %}</small><div class="small">{{ e.note }}</div></li>{% endfor %}
+    </ul></div></div>
+    <div class="card-panel"><div class="card-head"><h2>Documentos</h2></div><div class="card-body">
+      {% for d in documents %}<div class="d-flex justify-content-between border-bottom py-1 small"><a href="{% url 'panel_proposals:document' d.pk %}"><i class="bi bi-paperclip me-1"></i>{{ d.description|default:d.filename }}</a><span class="text-muted">{{ d.created_at|date:"d/m/Y" }}{% if d.uploaded_by %} • {{ d.uploaded_by }}{% endif %}</span></div>{% empty %}<p class="small text-muted">Nenhum documento anexado.</p>{% endfor %}
+      <form method="post" enctype="multipart/form-data" action="{% url 'panel_proposals:action' proposal.pk 'document' %}" class="row g-2 mt-2">{% csrf_token %}<div class="col-md-5">{{ document_form.file }}</div><div class="col-md-5">{{ document_form.description }}</div><div class="col-md-2 d-grid"><button class="btn btn-sm btn-outline-navy">Anexar</button></div></form>
+    </div></div>
+  </div>
+  <div class="col-xl-5">
+    {% if proposal.is_open %}
+    <div class="card-panel mb-3"><div class="card-head"><h2>Contraproposta</h2></div><div class="card-body">
+      <form method="post" action="{% url 'panel_proposals:action' proposal.pk 'counter' %}" novalidate>{% csrf_token %}{% include "includes/form.html" with form=counter_form %}<button class="btn btn-primary btn-sm">Registrar contraproposta</button></form>
+    </div></div>
+    {% endif %}
+    <div class="card-panel"><div class="card-head"><h2>Alterar status</h2></div><div class="card-body">
+      <form method="post" action="{% url 'panel_proposals:action' proposal.pk 'status' %}">{% csrf_token %}{% include "includes/form.html" with form=status_form %}<button class="btn btn-gold btn-sm">Aplicar</button></form>
+      <p class="small text-muted mt-2 mb-0">Ao <strong>aceitar</strong>: o imóvel fica <em>reservado</em>, a oportunidade vai para “Venda concluída” e demais propostas abertas são recusadas.</p>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

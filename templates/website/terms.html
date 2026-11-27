@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Termos de Uso — {{ site.company_name }}{% endblock %}
+{% block content %}
+<section class="section-tight">
+  <div class="container legal" style="max-width:860px">
+    <h1>Termos de Uso</h1>
+    <p class="text-muted">Última atualização: {% now "d/m/Y" %}. <em>Modelo base — revise com seu assessor jurídico.</em></p>
+    <h2>1. Aceite</h2>
+    <p>Ao usar este site você concorda com estes termos e com a <a href="{% url 'website:privacy' %}">Política de Privacidade</a>.</p>
+    <h2>2. Informações dos imóveis</h2>
+    <p>Valores, áreas, fotos e características são fornecidos pelos proprietários e podem sofrer alterações sem aviso prévio. As informações não constituem oferta vinculante; a disponibilidade e as condições são confirmadas pelo corretor no atendimento.</p>
+    <h2>3. Cadastro e conta</h2>
+    <p>Você é responsável pela veracidade dos dados e pela guarda da sua senha. Podemos suspender contas usadas de forma fraudulenta ou abusiva.</p>
+    <h2>4. Anúncio de imóveis</h2>
+    <p>Ao enviar um imóvel em “Quero vender”, você declara ser proprietário ou ter autorização e que as fotos enviadas podem ser usadas na divulgação, caso a captação seja concretizada mediante contrato de intermediação.</p>
+    <h2>5. Agendamentos</h2>
+    <p>Solicitações de visita dependem de confirmação do corretor. Pedimos que cancelamentos sejam feitos com antecedência.</p>
+    <h2>6. Propriedade intelectual</h2>
+    <p>Marca, logotipo, textos e layout pertencem à {{ site.company_name }}. É proibida a reprodução sem autorização.</p>
+    <h2>7. Responsabilidade</h2>
+    <p>Empregamos esforços para manter o site disponível e seguro, mas não garantimos funcionamento ininterrupto. Links para sites de terceiros são de responsabilidade dos respectivos titulares.</p>
+    <h2>8. Foro</h2>
+    <p>Fica eleito o foro da comarca da sede da {{ site.company_name }}{% if site.city %} ({{ site.city }}/{{ site.state }}){% endif %}, observados os direitos do consumidor.</p>
+  </div>
+</section>
+{% endblock %}

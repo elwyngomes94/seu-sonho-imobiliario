@@ -1,0 +1,8 @@
+{% autoescape off %}{{ title }}
+
+{{ message }}
+{% if url %}
+Acesse: {{ url }}{% endif %}
+
+— Painel SEU SONHO IMOBILIÁRIO
+{% endautoescape %}

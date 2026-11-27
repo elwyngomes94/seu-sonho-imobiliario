@@ -1,0 +1,10 @@
+{% autoescape off %}Olá, {{ appt.name }}!
+
+Sua visita está CONFIRMADA. Estaremos esperando por você.
+
+{% include "appointments/emails/_property.txt" %}
+
+Precisa remarcar? Responda este e-mail ou fale com o corretor.
+
+Equipe {{ site.company_name }}
+{% endautoescape %}

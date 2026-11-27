@@ -1,0 +1,17 @@
+{% extends "panel/base.html" %}
+{% block title %}LGPD — {{ obj.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1 class="panel-title">Solicitação de exclusão — {{ obj.name }}</h1><a class="btn btn-sm btn-light" href="{% url 'panel_accounts:deletion_requests' %}">Voltar</a></div>
+{% if summary %}<div class="alert alert-success small"><strong>Anonimização executada.</strong> {% for k, v in summary.items %}{{ k }}: {{ v }}{% if not forloop.last %} • {% endif %}{% endfor %}{% if summary.retencao_legal %}<br>Há propostas vinculadas: os registros foram mantidos (anonimizados) por obrigação legal.{% endif %}</div>{% endif %}
+<div class="row g-3">
+  <div class="col-lg-5"><div class="card-panel"><div class="card-body small">
+    <p class="mb-1"><strong>Titular:</strong> {{ obj.name }}</p><p class="mb-1"><strong>E-mail:</strong> {{ obj.email }}</p><p class="mb-1"><strong>Conta vinculada:</strong> {{ obj.user|default:"não" }}</p>
+    <p class="mb-1"><strong>Recebida:</strong> {{ obj.created_at|date:"d/m/Y H:i" }}</p><p class="mb-1"><strong>Status:</strong> {{ obj.get_status_display }}</p>
+    {% if obj.reason %}<p class="mb-0"><strong>Motivo:</strong> {{ obj.reason }}</p>{% endif %}
+    <hr><p class="text-muted mb-0">Antes de anonimizar, confirme a identidade do titular pelo e-mail informado. Contratos e propostas são preservados (anonimizados) quando houver obrigação legal de guarda.</p>
+  </div></div></div>
+  <div class="col-lg-7"><div class="card-panel"><div class="card-body">
+    <form method="post" novalidate>{% csrf_token %}{% include "includes/form.html" %}<button class="btn btn-primary" onclick="return !document.getElementById('id_anonymize_now').checked || confirm('Anonimizar definitivamente os dados deste titular?')">Salvar</button></form>
+  </div></div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "panel/base.html" %}
+{% load ssi %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="panel-title">{{ page_title }}</h1>
+  <div class="d-flex gap-2">
+    {% if searchable %}<form method="get" class="d-flex gap-2"><input class="form-control form-control-sm" name="q" value="{{ q }}" placeholder="Buscar…" aria-label="Buscar"><button class="btn btn-sm btn-outline-navy">Buscar</button></form>{% endif %}
+    {% if create_url_name %}<a class="btn btn-sm btn-primary" href="{% url create_url_name %}"><i class="bi bi-plus-lg me-1"></i>Novo</a>{% endif %}
+  </div>
+</div>
+<div class="card-panel">
+  <div class="table-responsive">
+    <table class="table table-panel">
+      <thead><tr>{% for label, path in columns %}<th>{{ label }}</th>{% endfor %}{% if edit_url_name or delete_url_name or detail_url_name %}<th class="text-end">Ações</th>{% endif %}</tr></thead>
+      <tbody>
+        {% for obj in object_list %}
+        <tr>
+          {% for label, path in columns %}{% with v=obj|attr:path %}<td>{% if v is True %}<i class="bi bi-check-circle-fill text-success"></i>{% elif v is False %}<i class="bi bi-dash-circle text-muted"></i>{% elif v.year and v.hour is not None %}{{ v|date:"d/m/Y H:i" }}{% else %}{{ v|default:"—"|truncatechars:80 }}{% endif %}</td>{% endwith %}{% endfor %}
+          {% if edit_url_name or delete_url_name or detail_url_name %}
+          <td class="text-end text-nowrap">
+            {% if detail_url_name %}<a class="btn btn-sm btn-light" href="{% url detail_url_name obj.pk %}">Abrir</a>{% endif %}
+            {% if edit_url_name %}<a class="btn btn-sm btn-light" href="{% url edit_url_name obj.pk %}"><i class="bi bi-pencil"></i></a>{% endif %}
+            {% if delete_url_name %}<a class="btn btn-sm btn-light text-danger" href="{% url delete_url_name obj.pk %}"><i class="bi bi-trash"></i></a>{% endif %}
+          </td>{% endif %}
+        </tr>
+        {% empty %}<tr><td colspan="{{ columns|length|add:1 }}" class="text-center text-muted py-5">Nenhum registro encontrado.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include "includes/pagination.html" %}
+{% endblock %}

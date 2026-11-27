@@ -1,0 +1,9 @@
+{% autoescape off %}Olá, {{ appt.name }}!
+
+Lembrete: sua visita é em breve.
+
+{% include "appointments/emails/_property.txt" %}
+
+Até lá!
+Equipe {{ site.company_name }}
+{% endautoescape %}

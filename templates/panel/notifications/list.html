@@ -1,0 +1,12 @@
+{% extends "panel/base.html" %}
+{% block title %}Notificações{% endblock %}
+{% block content %}
+<div class="page-head"><h1 class="panel-title">Notificações</h1><div class="d-flex gap-2"><a class="btn btn-sm {% if request.GET.unread %}btn-primary{% else %}btn-light{% endif %}" href="?unread=1">Não lidas</a><a class="btn btn-sm {% if not request.GET.unread %}btn-primary{% else %}btn-light{% endif %}" href="?">Todas</a><form method="post" action="{% url 'panel_notifications:mark_all_read' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-navy">Marcar todas como lidas</button></form></div></div>
+<div class="card-panel">{% for n in notifications %}
+  <a class="d-flex gap-3 p-3 border-bottom text-reset {% if not n.is_read %}bg-light{% endif %}" href="{% url 'panel_notifications:open' n.pk %}">
+    <i class="bi {% if n.category == 'appointment' %}bi-calendar-event{% elif n.category == 'lead' %}bi-person-plus{% elif n.category == 'proposal' %}bi-file-earmark-text{% elif n.category == 'match' %}bi-stars{% elif n.category == 'sell' %}bi-house-add{% elif n.category == 'privacy' %}bi-shield-lock{% else %}bi-bell{% endif %} fs-5 text-gold"></i>
+    <div class="flex-grow-1"><strong class="d-block">{{ n.title }}{% if not n.is_read %} <span class="badge text-bg-warning">nova</span>{% endif %}</strong><span class="small text-muted">{{ n.message }}</span></div>
+    <small class="text-muted text-nowrap">{{ n.created_at|timesince }}</small>
+  </a>{% empty %}<p class="p-4 text-muted mb-0">Nenhuma notificação.</p>{% endfor %}</div>
+{% include "includes/pagination.html" %}
+{% endblock %}

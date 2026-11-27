@@ -1,0 +1,13 @@
+{% autoescape off %}Olá, {{ req.name }}!
+
+Recebemos o cadastro do seu imóvel. Protocolo de atendimento: {{ req.protocol }}
+
+Resumo:
+- {{ req.get_property_type_display }} para {{ req.get_purpose_display|lower }}
+- {{ req.address }} — {{ req.neighborhood }}, {{ req.city }}
+- Fotos enviadas: {{ req.photos.count }}
+
+Um especialista entrará em contato em até 1 dia útil para agendar a avaliação.
+
+Equipe {{ site.company_name }}
+{% endautoescape %}

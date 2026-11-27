@@ -1,0 +1,93 @@
+{% extends "panel/base.html" %}
+{% block title %}{% if object %}Editar {{ object.code }}{% else %}Novo imóvel{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="panel-title">{% if object %}Editar imóvel {{ object.code }}{% else %}Cadastrar imóvel{% endif %}</h1>
+  <div class="d-flex gap-2">{% if object %}<a class="btn btn-sm btn-light" href="{% url 'panel_properties:detail' object.pk %}">Ficha</a><a class="btn btn-sm btn-light" href="{{ object.get_absolute_url }}" target="_blank" rel="noopener">Ver no site</a>{% endif %}<a class="btn btn-sm btn-light" href="{% url 'panel_properties:list' %}">Voltar</a></div>
+</div>
+{% if not is_admin %}<div class="alert alert-info small"><i class="bi bi-info-circle me-1"></i>{% if current_broker.can_publish_properties %}Você pode publicar diretamente.{% else %}Ao concluir, escolha o status <strong>Aguardando aprovação</strong> para o administrador revisar e publicar.{% endif %}</div>{% endif %}
+<form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+  {% include "includes/form_errors.html" %}
+  <div class="row g-3">
+    <div class="col-xl-8">
+      <div class="card-panel mb-3"><div class="card-head"><h2>Anúncio</h2></div><div class="card-body row">
+        <div class="col-12">{% include "includes/field.html" with field=form.title %}</div>
+        <div class="col-md-4">{% include "includes/field.html" with field=form.property_type %}</div>
+        <div class="col-md-4">{% include "includes/field.html" with field=form.purpose %}</div>
+        <div class="col-md-4">{% include "includes/field.html" with field=form.price %}</div>
+        <div class="col-md-4">{% include "includes/field.html" with field=form.condo_fee %}</div>
+        <div class="col-md-4">{% include "includes/field.html" with field=form.iptu %}</div>
+        <div class="col-md-4 pt-md-4">{% include "includes/field.html" with field=form.accepts_financing %}{% include "includes/field.html" with field=form.accepts_exchange %}</div>
+        <div class="col-12">{% include "includes/field.html" with field=form.description %}</div>
+      </div></div>
+      <div class="card-panel mb-3"><div class="card-head"><h2>Localização</h2></div><div class="card-body row">
+        <div class="col-md-3">{% include "includes/field.html" with field=form.zipcode %}</div>
+        <div class="col-md-7">{% include "includes/field.html" with field=form.address %}</div>
+        <div class="col-md-2">{% include "includes/field.html" with field=form.number %}</div>
+        <div class="col-md-4">{% include "includes/field.html" with field=form.complement %}</div>
+        <div class="col-md-4">{% include "includes/field.html" with field=form.neighborhood %}</div>
+        <div class="col-md-3">{% include "includes/field.html" with field=form.city %}</div>
+        <div class="col-md-1">{% include "includes/field.html" with field=form.state %}</div>
+        <div class="col-md-3">{% include "includes/field.html" with field=form.latitude %}</div>
+        <div class="col-md-3">{% include "includes/field.html" with field=form.longitude %}</div>
+        <div class="col-md-6 pt-md-4">{% include "includes/field.html" with field=form.show_exact_address %}</div>
+      </div></div>
+      <div class="card-panel mb-3"><div class="card-head"><h2>Medidas e cômodos</h2></div><div class="card-body row">
+        <div class="col-md-6">{% include "includes/field.html" with field=form.total_area %}</div>
+        <div class="col-md-6">{% include "includes/field.html" with field=form.built_area %}</div>
+        <div class="col-6 col-md-3">{% include "includes/field.html" with field=form.bedrooms %}</div>
+        <div class="col-6 col-md-3">{% include "includes/field.html" with field=form.suites %}</div>
+        <div class="col-6 col-md-3">{% include "includes/field.html" with field=form.bathrooms %}</div>
+        <div class="col-6 col-md-3">{% include "includes/field.html" with field=form.parking_spaces %}</div>
+        <div class="col-md-3">{% include "includes/field.html" with field=form.has_pool %}</div>
+        <div class="col-md-3">{% include "includes/field.html" with field=form.is_furnished %}</div>
+        <div class="col-12">{% include "includes/field.html" with field=form.features %}</div>
+      </div></div>
+      <div class="card-panel mb-3" id="fotos"><div class="card-head"><h2>Fotografias e vídeo</h2>{% if photos %}<small class="text-muted">{{ photos|length }} foto(s)</small>{% endif %}</div><div class="card-body">
+        {% if photos %}
+        <div class="row g-2 mb-3">
+          {% for ph in photos %}
+          <div class="col-6 col-md-3">
+            <div class="panel-photo">
+              {% if ph.is_cover %}<span class="tag tag-gold cover-badge">Capa</span>{% endif %}
+              <img src="{{ ph.thumb_url }}" alt="Foto {{ forloop.counter }}">
+              <div class="actions">
+                <button type="submit" form="ph-up-{{ ph.pk }}" title="Mover para a esquerda"><i class="bi bi-arrow-left"></i></button>
+                <button type="submit" form="ph-down-{{ ph.pk }}" title="Mover para a direita"><i class="bi bi-arrow-right"></i></button>
+                {% if not ph.is_cover %}<button type="submit" form="ph-cover-{{ ph.pk }}" title="Definir como capa"><i class="bi bi-star"></i></button>{% endif %}
+                <button type="submit" form="ph-del-{{ ph.pk }}" title="Excluir" onclick="return confirm('Excluir esta foto?')"><i class="bi bi-trash text-danger"></i></button>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% include "includes/field.html" with field=form.new_photos %}
+        <div class="row"><div class="col-md-6">{% include "includes/field.html" with field=form.video_url %}</div><div class="col-md-6">{% include "includes/field.html" with field=form.virtual_tour_url %}</div></div>
+        {% include "includes/field.html" with field=form.video_file %}
+      </div></div>
+    </div>
+    <div class="col-xl-4">
+      <div class="card-panel mb-3" style="position:sticky;top:76px"><div class="card-head"><h2>Publicação</h2></div><div class="card-body">
+        {% include "includes/field.html" with field=form.status %}
+        {% if form.broker %}{% include "includes/field.html" with field=form.broker %}{% endif %}
+        {% include "includes/field.html" with field=form.owner %}
+        {% if is_admin %}<p class="small"><a href="{% url 'panel_properties:owner_create' %}" target="_blank" rel="noopener"><i class="bi bi-plus"></i> Cadastrar proprietário</a></p>{% endif %}
+        {% if form.is_featured %}{% include "includes/field.html" with field=form.is_featured %}{% endif %}
+        <details class="mb-3"><summary class="small fw-bold">SEO (opcional)</summary><div class="mt-2">{% include "includes/field.html" with field=form.meta_title %}{% include "includes/field.html" with field=form.meta_description %}</div></details>
+        <div class="d-grid gap-2">
+          <button class="btn btn-primary" type="submit">Salvar</button>
+          <button class="btn btn-outline-navy" type="submit" name="_continue" value="1">Salvar e continuar editando</button>
+        </div>
+        {% if object %}<p class="small text-muted mt-3 mb-0">Código {{ object.code }} • cadastrado em {{ object.created_at|date:"d/m/Y" }}{% if object.created_by %} por {{ object.created_by }}{% endif %}</p>{% endif %}
+      </div></div>
+    </div>
+  </div>
+</form>
+{% for ph in photos %}
+<form id="ph-up-{{ ph.pk }}" method="post" action="{% url 'panel_properties:photo_action' ph.pk 'up' %}" hidden>{% csrf_token %}</form>
+<form id="ph-down-{{ ph.pk }}" method="post" action="{% url 'panel_properties:photo_action' ph.pk 'down' %}" hidden>{% csrf_token %}</form>
+<form id="ph-cover-{{ ph.pk }}" method="post" action="{% url 'panel_properties:photo_action' ph.pk 'cover' %}" hidden>{% csrf_token %}</form>
+<form id="ph-del-{{ ph.pk }}" method="post" action="{% url 'panel_properties:photo_action' ph.pk 'delete' %}" hidden>{% csrf_token %}</form>
+{% endfor %}
+{% endblock %}

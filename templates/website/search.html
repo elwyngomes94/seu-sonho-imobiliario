@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load ssi %}
+{% block title %}{% if request.GET.finalidade == 'aluguel' %}Imóveis para alugar{% elif request.GET.finalidade == 'venda' %}Imóveis à venda{% else %}Buscar imóveis{% endif %}{% if request.GET.cidade %} em {{ request.GET.cidade }}{% endif %} — {{ site.company_name }}{% endblock %}
+{% block meta_description %}{{ total }} imóveis {% if request.GET.finalidade == 'aluguel' %}para alugar{% else %}à venda{% endif %}{% if request.GET.cidade %} em {{ request.GET.cidade }}{% endif %}. Filtre por tipo, bairro, preço, quartos, vagas e características.{% endblock %}
+{% block content %}
+<section class="bg-soft py-4 border-bottom">
+  <div class="container">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb small mb-1"><li class="breadcrumb-item"><a href="{% url 'website:home' %}">Início</a></li><li class="breadcrumb-item active" aria-current="page">Imóveis</li></ol></nav>
+    <h1 class="h2 mb-0">{% if request.GET.finalidade == 'aluguel' %}Imóveis para alugar{% elif request.GET.finalidade == 'venda' %}Imóveis à venda{% else %}Encontre seu imóvel{% endif %}{% if request.GET.cidade %} em {{ request.GET.cidade }}{% endif %}</h1>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="container">
+    <div class="row g-4">
+      <aside class="col-lg-3">
+        <button class="btn btn-outline-navy w-100 d-lg-none mb-3" type="button" data-bs-toggle="collapse" data-bs-target="#filtersBox" aria-expanded="false" aria-controls="filtersBox"><i class="bi bi-sliders me-1"></i>Filtros</button>
+        <form id="filtersBox" class="filters collapse d-lg-block" method="get" action="{% url 'website:search' %}">
+          <label class="form-label" for="f-q">Palavra-chave ou código</label>
+          <input class="form-control" id="f-q" name="q" value="{{ request.GET.q }}" placeholder="Ex.: varanda, SSI00012">
+
+          <h6>Finalidade</h6>
+          <div class="chip-group">
+            <input type="radio" name="finalidade" id="fin-all" value="" {% if not request.GET.finalidade %}checked{% endif %}><label for="fin-all">Todas</label>
+            {% for v, l in purposes %}<input type="radio" name="finalidade" id="fin-{{ v }}" value="{{ v }}" {% if request.GET.finalidade == v %}checked{% endif %}><label for="fin-{{ v }}">{{ l }}</label>{% endfor %}
+          </div>
+
+          <h6>Tipo de imóvel</h6>
+          <div class="chip-group">
+            {% for v, l in types %}<input type="checkbox" name="tipo" id="t-{{ v }}" value="{{ v }}" {% if v in selected_types %}checked{% endif %}><label for="t-{{ v }}">{{ l }}</label>{% endfor %}
+          </div>
+
+          <h6>Localização</h6>
+          <select class="form-select mb-2" name="cidade" aria-label="Cidade" data-autosubmit>
+            <option value="">Todas as cidades</option>
+            {% for c in cities %}<option value="{{ c }}" {% if request.GET.cidade == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+          </select>
+          {% if neighborhoods %}
+          <select class="form-select" name="bairro" aria-label="Bairro">
+            <option value="">Todos os bairros</option>
+            {% for n in neighborhoods %}<option value="{{ n }}" {% if request.GET.bairro == n %}selected{% endif %}>{{ n }}</option>{% endfor %}
+          </select>
+          {% else %}
+          <input class="form-control" name="bairro" value="{{ request.GET.bairro }}" placeholder="Bairro(s), separados por vírgula" aria-label="Bairro">
+          {% endif %}
+
+          <h6>Preço (R$)</h6>
+          <div class="row g-2">
+            <div class="col-6"><input class="form-control" type="number" min="0" step="10000" name="preco_min" value="{{ request.GET.preco_min }}" placeholder="Mínimo" aria-label="Preço mínimo"></div>
+            <div class="col-6"><input class="form-control" type="number" min="0" step="10000" name="preco_max" value="{{ request.GET.preco_max }}" placeholder="Máximo" aria-label="Preço máximo"></div>
+          </div>
+
+          <h6>Área total (m²)</h6>
+          <div class="row g-2">
+            <div class="col-6"><input class="form-control" type="number" min="0" name="area_min" value="{{ request.GET.area_min }}" placeholder="Mínima" aria-label="Área mínima"></div>
+            <div class="col-6"><input class="form-control" type="number" min="0" name="area_max" value="{{ request.GET.area_max }}" placeholder="Máxima" aria-label="Área máxima"></div>
+          </div>
+
+          <h6>Quartos</h6>
+          <div class="chip-group">
+            <input type="radio" name="quartos" id="q-0" value="" {% if not request.GET.quartos %}checked{% endif %}><label for="q-0">Todos</label>
+            {% for n in "1234" %}<input type="radio" name="quartos" id="q-{{ n }}" value="{{ n }}" {% if request.GET.quartos == n %}checked{% endif %}><label for="q-{{ n }}">{{ n }}+</label>{% endfor %}
+          </div>
+          <h6>Banheiros</h6>
+          <div class="chip-group">
+            <input type="radio" name="banheiros" id="b-0" value="" {% if not request.GET.banheiros %}checked{% endif %}><label for="b-0">Todos</label>
+            {% for n in "1234" %}<input type="radio" name="banheiros" id="b-{{ n }}" value="{{ n }}" {% if request.GET.banheiros == n %}checked{% endif %}><label for="b-{{ n }}">{{ n }}+</label>{% endfor %}
+          </div>
+          <h6>Vagas de garagem</h6>
+          <div class="chip-group">
+            <input type="radio" name="vagas" id="v-0" value="" {% if not request.GET.vagas %}checked{% endif %}><label for="v-0">Todas</label>
+            {% for n in "1234" %}<input type="radio" name="vagas" id="v-{{ n }}" value="{{ n }}" {% if request.GET.vagas == n %}checked{% endif %}><label for="v-{{ n }}">{{ n }}+</label>{% endfor %}
+          </div>
+
+          <h6>Diferenciais</h6>
+          <div class="chip-group">
+            <input type="checkbox" name="piscina" id="f-piscina" value="1" {% if request.GET.piscina %}checked{% endif %}><label for="f-piscina"><i class="bi bi-water me-1"></i>Piscina</label>
+            <input type="checkbox" name="mobiliado" id="f-mob" value="1" {% if request.GET.mobiliado %}checked{% endif %}><label for="f-mob"><i class="bi bi-lamp me-1"></i>Mobiliado</label>
+            <input type="checkbox" name="suite" id="f-suite" value="1" {% if request.GET.suite %}checked{% endif %}><label for="f-suite"><i class="bi bi-door-open me-1"></i>Com suíte</label>
+          </div>
+          {% if features %}
+          <details class="mt-3"><summary class="small fw-bold text-navy">Mais características</summary>
+            <div class="chip-group mt-2">
+              {% for f in features %}<input type="checkbox" name="caracteristicas" id="c-{{ f.slug }}" value="{{ f.slug }}" {% if f.slug in selected_features %}checked{% endif %}><label for="c-{{ f.slug }}">{{ f.name }}</label>{% endfor %}
+            </div>
+          </details>
+          {% endif %}
+          <input type="hidden" name="ordenar" value="{{ request.GET.ordenar }}">
+          <div class="d-grid gap-2 mt-4">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-search me-1"></i>Aplicar filtros</button>
+            <a class="btn btn-link text-muted" href="{% url 'website:search' %}">Limpar filtros</a>
+          </div>
+        </form>
+      </aside>
+      <div class="col-lg-9">
+        <div class="results-bar">
+          <p class="mb-0"><strong>{{ total }}</strong> imóve{{ total|pluralize:"l encontrado,is encontrados" }}</p>
+          <form method="get" class="d-flex align-items-center gap-2">
+            {% for key, values in request.GET.lists %}{% if key != 'ordenar' and key != 'page' %}{% for v in values %}<input type="hidden" name="{{ key }}" value="{{ v }}">{% endfor %}{% endif %}{% endfor %}
+            <label for="ordenar" class="small text-muted text-nowrap">Ordenar por</label>
+            <select id="ordenar" name="ordenar" class="form-select form-select-sm" data-autosubmit>
+              {% for v, l in orderings %}<option value="{{ v }}" {% if request.GET.ordenar == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+            </select>
+          </form>
+        </div>
+        {% include "website/partials/results.html" %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

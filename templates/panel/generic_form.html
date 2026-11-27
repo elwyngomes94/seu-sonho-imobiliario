@@ -1,0 +1,11 @@
+{% extends "panel/base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1 class="panel-title">{{ page_title }}</h1>{% if back_url_name %}<a class="btn btn-sm btn-light" href="{% url back_url_name %}"><i class="bi bi-arrow-left me-1"></i>Voltar</a>{% endif %}</div>
+<div class="card-panel" style="max-width:920px"><div class="card-body">
+  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+    {% include "includes/form.html" %}
+    <div class="d-flex gap-2"><button class="btn btn-primary" type="submit">Salvar</button>{% if back_url_name %}<a class="btn btn-light" href="{% url back_url_name %}">Cancelar</a>{% endif %}</div>
+  </form>
+</div></div>
+{% endblock %}

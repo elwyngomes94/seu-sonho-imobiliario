@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 72" role="img" aria-label="SEU SONHO IMOBILIÁRIO">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E4C67A"/>
+      <stop offset="1" stop-color="#B8893A"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(4 4)">
+    <rect x="0" y="0" width="64" height="64" rx="17" fill="#0B1F3A"/>
+    <path d="M10.5 32.5 L32 14 L53.5 32.5" fill="none" stroke="url(#g)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M17 30.5 V51 H47 V30.5" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M27.2 51 V42.4 a4.8 4.8 0 0 1 9.6 0 V51" fill="url(#g)"/>
+    <path d="M44 9.5 l1.7 3.8 3.8 1.7 -3.8 1.7 -1.7 3.8 -1.7 -3.8 -3.8 -1.7 3.8 -1.7z" fill="url(#g)"/>
+  </g>
+  <text x="84" y="38" font-family="'Cormorant Garamond', Georgia, 'Times New Roman', serif" font-size="33" font-weight="700" fill="#0B1F3A" letter-spacing="1">SEU SONHO</text>
+  <text x="86" y="60" font-family="Manrope, 'Segoe UI', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#B8893A" letter-spacing="6.2">IMOBILIÁRIO</text>
+</svg>

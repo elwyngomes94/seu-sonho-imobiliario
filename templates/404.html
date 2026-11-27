@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Página não encontrada — {{ site.company_name }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="section text-center"><div class="container" style="max-width:600px">
+  <div class="display-title" style="font-size:6rem;color:var(--gold-500)">404</div>
+  <h1 class="h2">Esta página não existe (ou mudou de endereço)</h1>
+  <p class="text-muted">Que tal voltar à busca? Seu próximo lar pode estar a um clique.</p>
+  <a class="btn btn-primary" href="{% url 'website:search' %}">Buscar imóveis</a>
+</div></section>
+{% endblock %}

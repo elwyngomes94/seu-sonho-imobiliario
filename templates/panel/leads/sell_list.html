@@ -1,0 +1,18 @@
+{% extends "panel/base.html" %}
+{% load ssi %}
+{% block title %}Quero vender{% endblock %}
+{% block content %}
+<div class="page-head"><h1 class="panel-title">Captação — “Quero vender meu imóvel”</h1>
+  <form method="get" class="d-flex gap-2"><input class="form-control form-control-sm" name="q" value="{{ request.GET.q }}" placeholder="Protocolo, nome, bairro"><select class="form-select form-select-sm" name="status" data-autosubmit><option value="">Todos os status</option>{% for v,l in statuses %}<option value="{{ v }}" {% if request.GET.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></form></div>
+<div class="card-panel"><div class="table-responsive"><table class="table table-panel">
+  <thead><tr><th>Protocolo</th><th>Proprietário</th><th>Imóvel</th><th>Valor pretendido</th><th>Fotos</th><th>Corretor</th><th>Status</th></tr></thead>
+  <tbody>{% for r in requests %}<tr>
+    <td><a class="fw-bold" href="{% url 'panel_leads:sell_detail' r.pk %}">{{ r.protocol }}</a><br><small class="text-muted">{{ r.created_at|date:"d/m/Y" }}</small></td>
+    <td>{{ r.name }}<br><small>{{ r.phone }}</small></td>
+    <td class="small">{{ r.get_property_type_display }} • {{ r.get_purpose_display }}<br><span class="text-muted">{{ r.neighborhood }}, {{ r.city }}</span></td>
+    <td>{{ r.desired_price|brl }}</td><td>{{ r.n_photos }}</td><td class="small">{{ r.broker|default:"—" }}</td>
+    <td><span class="status-badge status-{{ r.status }}">{{ r.get_status_display }}</span></td>
+  </tr>{% empty %}<tr><td colspan="7" class="text-center text-muted py-5">Nenhuma solicitação.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% include "includes/pagination.html" %}
+{% endblock %}

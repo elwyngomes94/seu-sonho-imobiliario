@@ -1,0 +1,48 @@
+{% extends "panel/base.html" %}
+{% load ssi %}
+{% block title %}Visita {{ appt.date|date:"d/m" }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1 class="panel-title">Visita — {{ appt.date|date:"l, d/m/Y" }} às {{ appt.time|time:"H:i" }}</h1><span class="status-badge status-{{ appt.status }}">{{ appt.get_status_display }}</span></div>
+  <a class="btn btn-sm btn-light" href="{% url 'panel_appointments:calendar' %}"><i class="bi bi-arrow-left me-1"></i>Agenda</a>
+</div>
+{% if conflicts %}<div class="alert alert-danger small"><i class="bi bi-exclamation-triangle me-1"></i>Conflito de horário com outra visita do corretor: {% for c in conflicts %}<a href="{% url 'panel_appointments:detail' c.pk %}">{{ c.time|time:"H:i" }} — {{ c.name }}</a> {% endfor %}</div>{% endif %}
+<div class="row g-3">
+  <div class="col-xl-7">
+    <div class="card-panel mb-3"><div class="card-body">
+      <div class="row g-3 small">
+        <div class="col-md-6"><strong class="d-block text-muted text-uppercase" style="font-size:.7rem;letter-spacing:.1em">Interessado</strong><span class="fs-6 fw-bold">{{ appt.name }}</span><br>{{ appt.phone }}<br>{{ appt.email|default:"" }}{% if appt.client %}<br><a href="{% url 'panel_clients:detail' appt.client.pk %}">Ficha do cliente</a>{% endif %}
+          <div class="mt-2 d-flex gap-2"><a class="btn btn-sm btn-whatsapp" target="_blank" rel="noopener" href="{{ appt.phone|whatsapp_url:'Olá! Aqui é da Seu Sonho Imobiliário sobre sua visita.' }}"><i class="bi bi-whatsapp"></i></a><a class="btn btn-sm btn-light" href="tel:{{ appt.phone }}"><i class="bi bi-telephone"></i></a></div></div>
+        <div class="col-md-6"><strong class="d-block text-muted text-uppercase" style="font-size:.7rem;letter-spacing:.1em">Imóvel</strong><a class="fw-bold" href="{% url 'panel_properties:detail' appt.property.pk %}">{{ appt.property.code }}</a> — {{ appt.property.title }}<br><span class="text-muted">{{ appt.property.full_address }}</span><br>Corretor: <strong>{{ appt.broker|default:"—" }}</strong></div>
+        {% if appt.notes %}<div class="col-12"><strong>Observações do cliente:</strong> {{ appt.notes }}</div>{% endif %}
+        {% if appt.cancel_reason %}<div class="col-12 text-danger"><strong>Motivo do cancelamento:</strong> {{ appt.cancel_reason }}</div>{% endif %}
+        {% if appt.feedback %}<div class="col-12"><strong>Registro da visita:</strong> {{ appt.feedback|linebreaksbr }} {% if appt.client_rating %}(interesse {{ appt.client_rating }}/5){% endif %}</div>{% endif %}
+        <div class="col-12 text-muted">Confirmação enviada: {{ appt.confirmation_sent_at|date:"d/m H:i"|default:"—" }} • Lembrete: {{ appt.reminder_sent_at|date:"d/m H:i"|default:"—" }}</div>
+      </div>
+    </div></div>
+    <div class="card-panel mb-3"><div class="card-head"><h2>Observações internas</h2></div><div class="card-body">
+      <form method="post" action="{% url 'panel_appointments:action' appt.pk 'notes' %}">{% csrf_token %}<textarea class="form-control mb-2" name="internal_notes" rows="3">{{ appt.internal_notes }}</textarea><button class="btn btn-sm btn-outline-navy">Salvar observações</button></form>
+    </div></div>
+    <div class="card-panel"><div class="card-head"><h2>Histórico</h2></div><div class="card-body"><ul class="timeline">{% for e in events %}<li><strong class="small">{{ e.get_status_display }}</strong> <small>• {{ e.created_at|date:"d/m/Y H:i" }}{% if e.user %} • {{ e.user }}{% endif %}</small><div class="small">{{ e.note }}</div></li>{% endfor %}</ul></div></div>
+  </div>
+  <div class="col-xl-5">
+    {% if appt.is_active %}
+    <div class="card-panel mb-3"><div class="card-head"><h2>Ações</h2></div><div class="card-body d-grid gap-2">
+      {% if appt.status != 'confirmed' %}<form method="post" action="{% url 'panel_appointments:action' appt.pk 'confirm' %}">{% csrf_token %}<button class="btn btn-success w-100"><i class="bi bi-check2-circle me-1"></i>Aprovar / confirmar visita</button></form>{% endif %}
+      {% if appt.status == 'pending' %}<form method="post" action="{% url 'panel_appointments:action' appt.pk 'refuse' %}" class="d-flex gap-2">{% csrf_token %}<input class="form-control form-control-sm" name="reason" placeholder="Motivo da recusa"><button class="btn btn-outline-danger btn-sm text-nowrap">Recusar</button></form>{% endif %}
+    </div></div>
+    <div class="card-panel mb-3"><div class="card-head"><h2>Reagendar</h2></div><div class="card-body">
+      <form method="post" action="{% url 'panel_appointments:action' appt.pk 'reschedule' %}" novalidate>{% csrf_token %}{% include "includes/form.html" with form=reschedule_form %}<button class="btn btn-primary btn-sm">Reagendar e avisar o cliente</button></form>
+    </div></div>
+    <div class="card-panel mb-3"><div class="card-head"><h2>Registrar visita realizada</h2></div><div class="card-body">
+      <form method="post" action="{% url 'panel_appointments:action' appt.pk 'done' %}">{% csrf_token %}{% include "includes/form.html" with form=done_form %}<button class="btn btn-gold btn-sm">Marcar como realizada</button></form>
+    </div></div>
+    <div class="card-panel"><div class="card-head"><h2>Cancelar</h2></div><div class="card-body">
+      <form method="post" action="{% url 'panel_appointments:action' appt.pk 'cancel' %}" class="d-flex gap-2" onsubmit="return confirm('Cancelar esta visita? O cliente será avisado.')">{% csrf_token %}<input class="form-control form-control-sm" name="reason" placeholder="Motivo"><button class="btn btn-outline-danger btn-sm">Cancelar visita</button></form>
+    </div></div>
+    {% else %}
+    <div class="card-panel"><div class="card-body small text-muted">Esta visita está <strong>{{ appt.get_status_display|lower }}</strong>. {% if appt.status == 'done' %}<a href="{% url 'panel_proposals:create' %}?property={{ appt.property.pk }}{% if appt.client %}&client={{ appt.client.pk }}{% endif %}">Registrar proposta</a>{% endif %}</div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
