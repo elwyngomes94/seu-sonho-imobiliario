@@ -7,7 +7,7 @@ from django.urls import reverse_lazy
 from django.views.decorators.http import require_http_methods
 
 from apps.core.audit import log_activity
-from apps.core.models import ActivityLog
+from apps.core.models import ActivityLog, SiteSettings
 from apps.core.permissions import is_staff_member
 
 from .forms import (
@@ -19,7 +19,17 @@ from .forms import (
 )
 
 
-class LoginView(auth_views.LoginView):
+class SiteContextMixin:
+    """As views de autenticação do Django colocam um objeto `site` (django.contrib.sites) no contexto,
+    que sobrescreve as informações do site da imobiliária. Restaura as configurações certas."""
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["site"] = SiteSettings.load()
+        return ctx
+
+
+class LoginView(SiteContextMixin, auth_views.LoginView):
     template_name = "accounts/login.html"
     authentication_form = LoginForm
     redirect_authenticated_user = True
@@ -31,7 +41,7 @@ class LoginView(auth_views.LoginView):
         return response
 
 
-class LogoutView(auth_views.LogoutView):
+class LogoutView(SiteContextMixin, auth_views.LogoutView):
     next_page = reverse_lazy("website:home")
 
 
@@ -64,7 +74,7 @@ def redirect_after_login(request):
     return redirect("clients:dashboard")
 
 
-class PasswordChangeView(auth_views.PasswordChangeView):
+class PasswordChangeView(SiteContextMixin, auth_views.PasswordChangeView):
     template_name = "accounts/password_change.html"
     form_class = StyledPasswordChangeForm
     success_url = reverse_lazy("accounts:redirect")
@@ -74,7 +84,7 @@ class PasswordChangeView(auth_views.PasswordChangeView):
         return super().form_valid(form)
 
 
-class PasswordResetView(auth_views.PasswordResetView):
+class PasswordResetView(SiteContextMixin, auth_views.PasswordResetView):
     template_name = "accounts/password_reset.html"
     email_template_name = "accounts/emails/password_reset.txt"
     subject_template_name = "accounts/emails/password_reset_subject.txt"
@@ -82,15 +92,15 @@ class PasswordResetView(auth_views.PasswordResetView):
     success_url = reverse_lazy("accounts:password_reset_done")
 
 
-class PasswordResetDoneView(auth_views.PasswordResetDoneView):
+class PasswordResetDoneView(SiteContextMixin, auth_views.PasswordResetDoneView):
     template_name = "accounts/password_reset_done.html"
 
 
-class PasswordResetConfirmView(auth_views.PasswordResetConfirmView):
+class PasswordResetConfirmView(SiteContextMixin, auth_views.PasswordResetConfirmView):
     template_name = "accounts/password_reset_confirm.html"
     form_class = StyledSetPasswordForm
     success_url = reverse_lazy("accounts:password_reset_complete")
 
 
-class PasswordResetCompleteView(auth_views.PasswordResetCompleteView):
+class PasswordResetCompleteView(SiteContextMixin, auth_views.PasswordResetCompleteView):
     template_name = "accounts/password_reset_complete.html"
