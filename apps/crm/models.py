@@ -1,3 +1,4 @@
+import builtins
 from django.conf import settings
 from django.db import models
 
@@ -45,11 +46,11 @@ class Opportunity(TimeStampedModel):
     def __str__(self) -> str:
         return self.title or f"{self.client} — {self.get_stage_display()}"
 
-    @property
+    @builtins.property
     def stage_index(self) -> int:
         return self.STAGE_ORDER.index(self.stage)
 
-    @property
+    @builtins.property
     def is_open(self) -> bool:
         return self.stage in self.OPEN_STAGES
 

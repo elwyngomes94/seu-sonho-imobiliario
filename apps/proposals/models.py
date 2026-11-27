@@ -1,3 +1,4 @@
+import builtins
 from decimal import Decimal
 
 from django.conf import settings
@@ -66,14 +67,14 @@ class Proposal(TimeStampedModel):
             self.code = f"PRO-{self.created_at.year}-{self.pk:05d}"
             Proposal.objects.filter(pk=self.pk).update(code=self.code)
 
-    @property
+    @builtins.property
     def discount_pct(self) -> Decimal:
         if not self.listed_value:
             return Decimal("0")
         value = self.current_value or self.offered_value
         return ((self.listed_value - value) / self.listed_value * 100).quantize(Decimal("0.1"))
 
-    @property
+    @builtins.property
     def is_open(self) -> bool:
         return self.status in self.OPEN_STATUSES
 
@@ -95,7 +96,7 @@ class ProposalDocument(models.Model):
         verbose_name_plural = "documentos da proposta"
         ordering = ["-created_at"]
 
-    @property
+    @builtins.property
     def filename(self) -> str:
         return self.file.name.rsplit("/", 1)[-1]
 

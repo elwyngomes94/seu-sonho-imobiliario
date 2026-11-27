@@ -1,3 +1,4 @@
+import builtins
 import datetime as dt
 
 from django.conf import settings
@@ -62,23 +63,23 @@ class Appointment(TimeStampedModel):
     def __str__(self) -> str:
         return f"{self.date:%d/%m/%Y} {self.time:%H:%M} — {self.property.code} — {self.name}"
 
-    @property
+    @builtins.property
     def start(self) -> dt.datetime:
         return timezone.make_aware(dt.datetime.combine(self.date, self.time))
 
-    @property
+    @builtins.property
     def end(self) -> dt.datetime:
         return self.start + dt.timedelta(minutes=settings.VISIT_DURATION_MINUTES)
 
-    @property
+    @builtins.property
     def is_active(self) -> bool:
         return self.status in self.ACTIVE_STATUSES
 
-    @property
+    @builtins.property
     def is_past(self) -> bool:
         return self.start < timezone.now()
 
-    @property
+    @builtins.property
     def color(self) -> str:
         return self.STATUS_COLORS.get(self.status, "#0B1F3A")
 

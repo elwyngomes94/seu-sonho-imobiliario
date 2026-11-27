@@ -1,3 +1,4 @@
+import builtins
 from django.conf import settings
 from django.db import models
 
@@ -49,7 +50,7 @@ class Client(TimeStampedModel):
     def __str__(self) -> str:
         return self.name
 
-    @property
+    @builtins.property
     def contact_phone(self) -> str:
         return self.whatsapp or self.phone
 

@@ -1,3 +1,4 @@
+import builtins
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
@@ -186,7 +187,7 @@ class BuyIntent(TimeStampedModel):
             self.protocol = _protocol("COM", self.pk, self.created_at)
             BuyIntent.objects.filter(pk=self.pk).update(protocol=self.protocol)
 
-    @property
+    @builtins.property
     def neighborhood_list(self) -> list[str]:
         return [n.strip() for n in self.neighborhoods.split(",") if n.strip()]
 

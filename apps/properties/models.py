@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import builtins
+
 from decimal import Decimal
 
 from django.conf import settings
@@ -200,27 +202,27 @@ class Property(TimeStampedModel):
     def get_short_url(self) -> str:
         return reverse("website:property_short", kwargs={"code": self.code})
 
-    @property
+    @builtins.property
     def absolute_short_url(self) -> str:
         return f"{settings.SITE_URL}{self.get_short_url()}"
 
-    @property
+    @builtins.property
     def absolute_url(self) -> str:
         return f"{settings.SITE_URL}{self.get_absolute_url()}"
 
-    @property
+    @builtins.property
     def is_public(self) -> bool:
         return self.status in self.PUBLIC_STATUSES
 
-    @property
+    @builtins.property
     def is_rent(self) -> bool:
         return self.purpose == Purpose.ALUGUEL
 
-    @property
+    @builtins.property
     def main_area(self) -> Decimal:
         return self.built_area or self.total_area
 
-    @property
+    @builtins.property
     def cover(self):
         photos = list(self.photos.all())
         for p in photos:
@@ -228,34 +230,34 @@ class Property(TimeStampedModel):
                 return p
         return photos[0] if photos else None
 
-    @property
+    @builtins.property
     def public_address(self) -> str:
         if self.show_exact_address:
             street = f"{self.address}, {self.number}".strip(", ") if self.number else self.address
             return f"{street} — {self.neighborhood}, {self.city}/{self.state}"
         return f"{self.neighborhood}, {self.city}/{self.state}"
 
-    @property
+    @builtins.property
     def full_address(self) -> str:
         parts = [self.address, self.number, self.complement, self.neighborhood, f"{self.city}/{self.state}",
                  self.zipcode]
         return ", ".join(p for p in parts if p)
 
-    @property
+    @builtins.property
     def price_per_m2(self) -> Decimal | None:
         area = self.main_area
         if self.purpose == Purpose.VENDA and area and area > 0:
             return (self.price / area).quantize(Decimal("1"))
         return None
 
-    @property
+    @builtins.property
     def seo_title(self) -> str:
         if self.meta_title:
             return self.meta_title
         return f"{self.get_property_type_display()} para {self.get_purpose_display().lower()} em " \
                f"{self.neighborhood}, {self.city} — {self.code}"
 
-    @property
+    @builtins.property
     def seo_description(self) -> str:
         if self.meta_description:
             return self.meta_description
@@ -269,7 +271,7 @@ class Property(TimeStampedModel):
         bits.append(f"{self.main_area:.0f} m²")
         return f"{self.title}. {', '.join(bits)}. {self.description[:80]}"[:160]
 
-    @property
+    @builtins.property
     def video_embed_url(self) -> str:
         url = self.video_url or ""
         if "youtube.com/watch" in url and "v=" in url:
@@ -335,7 +337,7 @@ class PropertyPhoto(models.Model):
                 f.storage.delete(f.name)
         return result
 
-    @property
+    @builtins.property
     def thumb_url(self) -> str:
         return self.thumbnail.url if self.thumbnail else self.image.url
 
