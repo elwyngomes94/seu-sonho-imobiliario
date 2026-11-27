@@ -1,3 +1,5 @@
+import builtins
+
 from django.db import models
 
 from apps.core.images import unique_upload_path
@@ -37,6 +39,6 @@ class PropertyVideo(models.Model):
     def __str__(self) -> str:
         return f"Vídeo {self.property.code} ({self.get_status_display()})"
 
-    @property
+    @builtins.property
     def is_ready(self) -> bool:
         return self.status == self.Status.READY and bool(self.file)
