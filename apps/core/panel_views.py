@@ -64,7 +64,8 @@ class GenericFormMixin:
 class SiteSettingsView(AdminRequiredMixin, AuditMixin, GenericFormMixin, UpdateView):
     model = SiteSettings
     form_class = SiteSettingsForm
-    page_title = "Configurações do site"
+    page_title = "Informações do site"
+    template_name = "panel/core/site_settings.html"
     success_url = reverse_lazy("panel_core:settings")
 
     def get_object(self, queryset=None):

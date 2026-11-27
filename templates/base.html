@@ -153,6 +153,10 @@
   <a class="btn btn-gold btn-sm" href="{% url 'website:compare' %}">Comparar</a>
 </div>
 
+{% if user_is_admin %}
+<a class="admin-edit-float" href="{% url 'panel_core:settings' %}" title="Editar informações do site"><i class="bi bi-pencil-square"></i><span>Editar site</span></a>
+{% endif %}
+
 {% block whatsapp %}
 {% if site.whatsapp %}
 <a class="whatsapp-float" href="{{ site.whatsapp|whatsapp_url:'Olá! Vim pelo site e gostaria de atendimento.' }}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp"><i class="bi bi-whatsapp"></i></a>

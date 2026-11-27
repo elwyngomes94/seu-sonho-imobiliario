@@ -1,6 +1,8 @@
 """Utilitários de formulários: estilo Bootstrap, anti-spam e consentimento LGPD."""
 from __future__ import annotations
 
+import re
+
 from django import forms
 from django.utils.safestring import mark_safe
 
@@ -97,10 +99,89 @@ class TimeInput(forms.TimeInput):
 
 
 class SiteSettingsForm(BootstrapFormMixin, forms.ModelForm):
+    """Formulário das informações do site, agrupado em seções no painel."""
+
+    SECTIONS = [
+        ("empresa", "Empresa", "bi-building", "Nome, slogan e dados legais que aparecem no topo e no rodapé.",
+         ["company_name", "slogan", "creci", "cnpj", "years_experience"]),
+        ("contato", "Contato e atendimento", "bi-telephone", "Telefone, WhatsApp, e-mail e endereço mostrados "
+         "no rodapé, na página de contato e no botão flutuante do WhatsApp.",
+         ["phone", "whatsapp", "email", "business_hours", "address", "city", "state"]),
+        ("redes", "Redes sociais", "bi-share", "Deixe em branco as redes que a imobiliária não usa: o ícone some do site.",
+         ["instagram", "facebook", "linkedin", "youtube", "tiktok"]),
+        ("inicio", "Página inicial (banner)", "bi-image", "O primeiro bloco que o visitante vê ao abrir o site.",
+         ["hero_title", "hero_subtitle", "hero_image"]),
+        ("sobre", "Sobre a imobiliária", "bi-info-circle", "Texto da seção institucional da página inicial e da "
+         "página \"A imobiliária\".",
+         ["about_title", "about_text"]),
+        ("seo", "Google e SEO", "bi-google", "Códigos fornecidos pelo Google Analytics e pelo Search Console.",
+         ["google_analytics_id", "google_site_verification"]),
+        ("lgpd", "Privacidade (LGPD)", "bi-shield-check", "Encarregado de dados mostrado na Política de Privacidade.",
+         ["dpo_name", "dpo_email"]),
+    ]
+
     class Meta:
         model = SiteSettings
         fields = "__all__"
-        widgets = {"about_text": forms.Textarea(attrs={"rows": 6})}
+        widgets = {
+            "about_text": forms.Textarea(attrs={"rows": 7}),
+            "hero_subtitle": forms.Textarea(attrs={"rows": 2}),
+        }
+        help_texts = {
+            "hero_title": "A última frase fica destacada em dourado. Ex.: \"Encontre seu lugar. Realize seu sonho.\"",
+            "hero_image": "Foto horizontal, de preferência 1920×1080 px, JPG ou WebP com até 4 MB.",
+            "about_text": "Use uma linha em branco para separar parágrafos.",
+            "cnpj": "Ex.: 12.345.678/0001-90",
+            "state": "Sigla com 2 letras. Ex.: SP",
+            "google_analytics_id": "Ex.: G-ABC123XYZ",
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        placeholders = {
+            "phone": "(19) 3333-4444", "email": "contato@suaimobiliaria.com.br",
+            "instagram": "https://instagram.com/suaimobiliaria", "facebook": "https://facebook.com/suaimobiliaria",
+            "linkedin": "https://linkedin.com/company/suaimobiliaria", "youtube": "https://youtube.com/@suaimobiliaria",
+            "tiktok": "https://tiktok.com/@suaimobiliaria", "address": "Rua, número, bairro",
+        }
+        for name, text in placeholders.items():
+            if name in self.fields:
+                self.fields[name].widget.attrs.setdefault("placeholder", text)
+        if "state" in self.fields:
+            self.fields["state"].widget.attrs.update({"maxlength": "2", "style": "text-transform:uppercase"})
+
+    def clean_whatsapp(self):
+        digits = "".join(ch for ch in self.cleaned_data.get("whatsapp", "") if ch.isdigit())
+        if digits and not 12 <= len(digits) <= 13:
+            raise forms.ValidationError("Informe DDI + DDD + número, só com números. Ex.: 5519999999999")
+        return digits
+
+    def clean_state(self):
+        state = (self.cleaned_data.get("state") or "").strip().upper()
+        if state and (len(state) != 2 or not state.isalpha()):
+            raise forms.ValidationError("Use a sigla do estado com 2 letras.")
+        return state
+
+    def clean_google_analytics_id(self):
+        value = (self.cleaned_data.get("google_analytics_id") or "").strip().upper()
+        if value and not re.fullmatch(r"G-[A-Z0-9]{4,20}", value):
+            raise forms.ValidationError("O código do Google Analytics começa com G-. Ex.: G-ABC123XYZ")
+        return value
+
+    def sections(self):
+        """Seções com seus campos já vinculados, para o template do painel."""
+        used = set()
+        result = []
+        for key, title, icon, desc, names in self.SECTIONS:
+            fields = [self[n] for n in names if n in self.fields]
+            used.update(names)
+            result.append({"key": key, "title": title, "icon": icon, "desc": desc, "fields": fields,
+                           "has_errors": any(f.errors for f in fields)})
+        extra = [self[n] for n in self.fields if n not in used]
+        if extra:
+            result.append({"key": "outros", "title": "Outros", "icon": "bi-sliders", "desc": "", "fields": extra,
+                           "has_errors": any(f.errors for f in extra)})
+        return result
 
 
 class TestimonialForm(BootstrapFormMixin, forms.ModelForm):

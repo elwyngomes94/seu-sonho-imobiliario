@@ -53,7 +53,7 @@
     <a class="nav-item {% if '/painel/usuarios/' == p or '/painel/usuarios/' in p and '/lgpd' not in p %}active{% endif %}" href="{% url 'panel_accounts:users' %}"><i class="bi bi-shield-lock"></i>Usuários e acessos</a>
     <a class="nav-item {% if '/lgpd' in p %}active{% endif %}" href="{% url 'panel_accounts:deletion_requests' %}"><i class="bi bi-incognito"></i>LGPD</a>
     <a class="nav-item {% if '/depoimentos' in p %}active{% endif %}" href="{% url 'panel_core:testimonials' %}"><i class="bi bi-chat-quote"></i>Depoimentos</a>
-    <a class="nav-item {% if '/configuracoes' in p %}active{% endif %}" href="{% url 'panel_core:settings' %}"><i class="bi bi-gear"></i>Configurações</a>
+    <a class="nav-item {% if '/configuracoes' in p %}active{% endif %}" href="{% url 'panel_core:settings' %}"><i class="bi bi-pencil-square"></i>Informações do site</a>
     <a class="nav-item {% if '/auditoria' in p %}active{% endif %}" href="{% url 'panel_core:activity_log' %}"><i class="bi bi-journal-text"></i>Auditoria</a>
     <a class="nav-item {% if '/enviadas' in p %}active{% endif %}" href="{% url 'panel_notifications:outbound' %}"><i class="bi bi-send-check"></i>E-mails e WhatsApp</a>
     {% endif %}

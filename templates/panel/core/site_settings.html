@@ -1,0 +1,99 @@
+{% extends "panel/base.html" %}
+{% load static %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="panel-title mb-1">{{ page_title }}</h1>
+    <p class="text-muted mb-0">Edite os textos, contatos e imagens do site. As mudanças aparecem para os visitantes assim que você salvar.</p>
+  </div>
+  <a class="btn btn-sm btn-light" href="{% url 'website:home' %}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1"></i>Ver site</a>
+</div>
+
+{% if form.errors %}
+<div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-1"></i>Não foi possível salvar. Corrija os campos marcados em vermelho nas seções indicadas.</div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" novalidate id="siteSettingsForm">{% csrf_token %}
+  {% for e in form.non_field_errors %}<div class="alert alert-danger">{{ e }}</div>{% endfor %}
+  <div class="row g-4">
+    <aside class="col-lg-3">
+      <nav class="settings-index card-panel" aria-label="Seções">
+        {% for sec in form.sections %}
+        <a href="#sec-{{ sec.key }}" class="{% if sec.has_errors %}has-error{% endif %}"><i class="bi {{ sec.icon }}"></i><span>{{ sec.title }}</span>{% if sec.has_errors %}<i class="bi bi-exclamation-circle-fill ms-auto text-danger" aria-label="com erro"></i>{% endif %}</a>
+        {% endfor %}
+      </nav>
+    </aside>
+
+    <div class="col-lg-9">
+      {% for sec in form.sections %}
+      <section class="card-panel settings-section mb-4" id="sec-{{ sec.key }}">
+        <div class="card-head">
+          <div>
+            <h2><i class="bi {{ sec.icon }} me-2 text-gold"></i>{{ sec.title }}</h2>
+            {% if sec.desc %}<small class="text-muted">{{ sec.desc }}</small>{% endif %}
+          </div>
+        </div>
+        <div class="card-body">
+          {% if sec.key == "inicio" %}
+          <div class="banner-preview mb-4" aria-label="Prévia do banner">
+            <div class="banner-preview-bg" id="bannerBg" style="background-image:url('{% if object.hero_image %}{{ object.hero_image.url }}{% else %}{% static 'img/hero-house.svg' %}{% endif %}')"></div>
+            <div class="banner-preview-text">
+              <span class="banner-preview-eyebrow" data-preview="company_name">{{ object.company_name }}</span>
+              <strong data-preview="hero_title">{{ object.hero_title }}</strong>
+              <p data-preview="hero_subtitle">{{ object.hero_subtitle }}</p>
+            </div>
+            <span class="banner-preview-tag">Prévia</span>
+          </div>
+          {% endif %}
+          <div class="row gx-3">
+            {% for field in sec.fields %}
+            <div class="{% if field.widget_type == 'textarea' or field.widget_type == 'clearablefile' or field.widget_type == 'file' %}col-12{% else %}col-md-6{% endif %}">
+              {% include "includes/field.html" %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="settings-savebar">
+    <span class="text-muted small d-none d-sm-inline" id="dirtyHint">Nenhuma alteração ainda.</span>
+    <div class="d-flex gap-2 ms-auto">
+      <a class="btn btn-light" href="{% url 'panel_core:settings' %}">Descartar</a>
+      <button class="btn btn-primary" type="submit"><i class="bi bi-check2 me-1"></i>Salvar alterações</button>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const form = document.getElementById("siteSettingsForm");
+  if (!form) return;
+  const hint = document.getElementById("dirtyHint");
+  let dirty = false;
+  form.addEventListener("input", function (ev) {
+    if (!dirty && hint) { hint.textContent = "Alterações não salvas."; hint.classList.add("text-warning"); }
+    dirty = true;
+    const name = ev.target.name;
+    form.querySelectorAll('[data-preview="' + name + '"]').forEach(function (el) { el.textContent = ev.target.value; });
+  });
+  const img = form.querySelector('input[type="file"][name="hero_image"]');
+  const bg = document.getElementById("bannerBg");
+  if (img && bg) {
+    img.addEventListener("change", function () {
+      const f = img.files && img.files[0];
+      if (f) { bg.style.backgroundImage = "url('" + URL.createObjectURL(f) + "')"; }
+    });
+  }
+  form.addEventListener("submit", function () { dirty = false; });
+  window.addEventListener("beforeunload", function (e) { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+  const firstError = form.querySelector(".settings-index a.has-error");
+  if (firstError) { const t = document.querySelector(firstError.getAttribute("href")); if (t) t.scrollIntoView({ block: "start" }); }
+})();
+</script>
+{% endblock %}

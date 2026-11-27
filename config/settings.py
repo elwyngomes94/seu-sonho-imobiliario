@@ -264,6 +264,8 @@ MATCH_MIN_SCORE = env_int("MATCH_MIN_SCORE", 55)
 COMMISSION_RATE_SALE = env_float("COMMISSION_RATE_SALE", 0.06)
 COMMISSION_RATE_RENT = env_float("COMMISSION_RATE_RENT", 1.0)  # 1 aluguel
 COMPARE_MAX_ITEMS = 3
+# Vercel roda várias instâncias com cache local: lê sempre do banco para refletir edições na hora.
+SITE_SETTINGS_CACHE_SECONDS = 0 if ON_VERCEL else 300
 AUTO_VIDEO_ON_PUBLISH = env_bool("AUTO_VIDEO_ON_PUBLISH", True)
 
 # ---------------------------------------------------------------------------

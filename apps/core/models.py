@@ -65,11 +65,23 @@ class SiteSettings(models.Model):
 
     @classmethod
     def load(cls) -> "SiteSettings":
+        timeout = getattr(settings, "SITE_SETTINGS_CACHE_SECONDS", 300)
+        if not timeout:
+            return cls.objects.get_or_create(pk=1)[0]
         obj = cache.get(cls.CACHE_KEY)
         if obj is None:
             obj, _ = cls.objects.get_or_create(pk=1)
-            cache.set(cls.CACHE_KEY, obj, 300)
+            cache.set(cls.CACHE_KEY, obj, timeout)
         return obj
+
+    @property
+    def hero_title_parts(self) -> tuple[str, str]:
+        """Divide o título do banner: a última frase aparece destacada em dourado."""
+        title = (self.hero_title or "").strip()
+        head, sep, tail = title.rstrip(".").rpartition(". ")
+        if not sep:
+            return title, ""
+        return head + ".", tail + ("." if title.endswith(".") else "")
 
     @property
     def whatsapp_digits(self) -> str:
