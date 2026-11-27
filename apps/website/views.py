@@ -97,9 +97,94 @@ def search(request):
         "selected_features": request.GET.getlist("caracteristicas"),
         "favorite_ids": _favorite_ids(request),
     }
+    ctx.update(_search_menu(request))
     template = "website/partials/results.html" if request.headers.get("x-requested-with") == "XMLHttpRequest" \
         else "website/search.html"
     return render(request, template, ctx)
+
+
+TYPE_GROUPS = [
+    ("Residencial", "house-door", ["apartamento", "casa", "casa_condominio", "sobrado", "cobertura"]),
+    ("Terrenos e rurais", "tree", ["terreno", "rural"]),
+    ("Comercial", "shop", ["comercial", "sala", "galpao"]),
+]
+PRICE_PRESETS = {
+    "venda": [("Até 300 mil", "", "300000"), ("300 a 600 mil", "300000", "600000"),
+              ("600 mil a 1 mi", "600000", "1000000"), ("Acima de 1 mi", "1000000", "")],
+    "aluguel": [("Até R$ 2 mil", "", "2000"), ("R$ 2 a 4 mil", "2000", "4000"),
+                ("R$ 4 a 8 mil", "4000", "8000"), ("Acima de R$ 8 mil", "8000", "")],
+}
+
+
+def _search_menu(request) -> dict:
+    """Monta o menu de busca: grupos de tipo, faixas de preço e filtros ativos removíveis."""
+    from apps.core.templatetags.ssi import brl
+
+    g = request.GET
+    labels = dict(PropertyType.choices)
+    feature_names = dict(Feature.objects.values_list("slug", "name"))
+
+    def without(key, value=None):
+        q = g.copy()
+        q.pop("page", None)
+        if value is None:
+            q.pop(key, None)
+        else:
+            q.setlist(key, [v for v in q.getlist(key) if v != value])
+        encoded = q.urlencode()
+        return f"?{encoded}" if encoded else "?"
+
+    active = []
+    if g.get("q"):
+        active.append((f"“{g['q']}”", without("q")))
+    if g.get("finalidade") in Purpose.values:
+        active.append((dict(Purpose.choices)[g["finalidade"]], without("finalidade")))
+    for t in g.getlist("tipo"):
+        if t in labels:
+            active.append((labels[t], without("tipo", t)))
+    if g.get("cidade"):
+        active.append((g["cidade"], without("cidade")))
+    if g.get("bairro"):
+        active.append((g["bairro"], without("bairro")))
+    lo, hi = g.get("preco_min"), g.get("preco_max")
+    if lo or hi:
+        text = f"{brl(lo)} a {brl(hi)}" if lo and hi else (f"A partir de {brl(lo)}" if lo else f"Até {brl(hi)}")
+        q = g.copy()
+        q.pop("preco_min", None), q.pop("preco_max", None), q.pop("page", None)
+        active.append((text, f"?{q.urlencode()}"))
+    for key, singular in (("quartos", "quarto"), ("banheiros", "banheiro"), ("vagas", "vaga")):
+        if g.get(key):
+            active.append((f"{g[key]}+ {singular}s", without(key)))
+    if g.get("area_min") or g.get("area_max"):
+        q = g.copy()
+        q.pop("area_min", None), q.pop("area_max", None), q.pop("page", None)
+        active.append((f"Área {g.get('area_min') or '0'}–{g.get('area_max') or '∞'} m²", f"?{q.urlencode()}"))
+    for key, label in (("piscina", "Piscina"), ("mobiliado", "Mobiliado"), ("suite", "Com suíte")):
+        if g.get(key):
+            active.append((label, without(key)))
+    for slug in g.getlist("caracteristicas"):
+        if slug in feature_names:
+            active.append((feature_names[slug], without("caracteristicas", slug)))
+
+    selected_types = set(g.getlist("tipo"))
+    type_groups = [{"label": label, "icon": icon,
+                    "types": [(t, labels[t]) for t in keys if t in labels]} for label, icon, keys in TYPE_GROUPS]
+    counts = {
+        "tipo": len(selected_types),
+        "local": int(bool(g.get("cidade"))) + int(bool(g.get("bairro"))),
+        "preco": int(bool(lo or hi)),
+        "comodos": sum(1 for k in ("quartos", "banheiros", "vagas") if g.get(k)),
+        "area": int(bool(g.get("area_min") or g.get("area_max"))),
+        "extras": sum(1 for k in ("piscina", "mobiliado", "suite") if g.get(k)) + len(g.getlist("caracteristicas")),
+    }
+    return {
+        "active_filters": active,
+        "active_count": len(active),
+        "type_groups": type_groups,
+        "price_presets": PRICE_PRESETS.get(g.get("finalidade") or "venda"),
+        "group_counts": counts,
+        "room_options": ["1", "2", "3", "4"],
+    }
 
 
 def _record_view(request, prop: Property) -> None:

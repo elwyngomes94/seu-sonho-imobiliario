@@ -213,6 +213,28 @@
     if (dateInput.value) load();
   }
 
-  // Busca: ao trocar cidade, recarrega bairros; auto-submit em ordenação
+  // Busca: auto-submit em ordenação, finalidade e cidade
   $$("[data-autosubmit]").forEach((el) => el.addEventListener("change", () => el.form.submit()));
+
+  // Menu de filtros: faixas de preço rápidas e aplicação automática no computador
+  const filtersForm = $("#filtersForm");
+  if (filtersForm) {
+    const desktop = window.matchMedia("(min-width: 992px)");
+    $$(".preset", filtersForm).forEach((b) => b.addEventListener("click", () => {
+      const active = b.classList.contains("active");
+      filtersForm.preco_min.value = active ? "" : b.dataset.min;
+      filtersForm.preco_max.value = active ? "" : b.dataset.max;
+      $$(".preset", filtersForm).forEach((x) => x.classList.remove("active"));
+      if (!active) b.classList.add("active");
+      if (desktop.matches) filtersForm.requestSubmit();
+    }));
+    filtersForm.addEventListener("change", (e) => {
+      if (!desktop.matches) return;
+      if (e.target.matches("input[type=checkbox], input[type=radio], select")) filtersForm.requestSubmit();
+    });
+    // remove campos vazios da URL
+    filtersForm.addEventListener("submit", () => {
+      $$("input, select", filtersForm).forEach((el) => { if (!el.value && el.type !== "checkbox" && el.type !== "radio") el.disabled = true; });
+    });
+  }
 })();
