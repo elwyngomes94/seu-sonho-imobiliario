@@ -214,21 +214,30 @@
   }
 
   // Busca: auto-submit em ordenação, finalidade e cidade
-  $$("[data-autosubmit]").forEach((el) => el.addEventListener("change", () => el.form.submit()));
+  $$("[data-autosubmit]").forEach((el) => el.addEventListener("change", () => {
+    if (el.name === "cidade") $$("input[type=hidden][name=bairro]", el.form).forEach((h) => h.remove());
+    el.form.submit();
+  }));
 
   // Menu de filtros: faixas de preço rápidas e aplicação automática no computador
   const filtersForm = $("#filtersForm");
   if (filtersForm) {
     const desktop = window.matchMedia("(min-width: 992px)");
     $$(".preset", filtersForm).forEach((b) => b.addEventListener("click", () => {
+      const isArea = b.classList.contains("area-preset");
+      const [minF, maxF] = isArea ? ["area_min", "area_max"] : ["preco_min", "preco_max"];
+      const siblings = $$(isArea ? ".area-preset" : ".preset:not(.area-preset)", filtersForm);
       const active = b.classList.contains("active");
-      filtersForm.preco_min.value = active ? "" : b.dataset.min;
-      filtersForm.preco_max.value = active ? "" : b.dataset.max;
-      $$(".preset", filtersForm).forEach((x) => x.classList.remove("active"));
+      filtersForm[minF].value = active ? "" : b.dataset.min;
+      filtersForm[maxF].value = active ? "" : b.dataset.max;
+      siblings.forEach((x) => x.classList.remove("active"));
       if (!active) b.classList.add("active");
       if (desktop.matches) filtersForm.requestSubmit();
     }));
     filtersForm.addEventListener("change", (e) => {
+      if (e.target.name === "cidade") {  // nova cidade: zera o bairro
+        $$("input[name=bairro]", filtersForm).forEach((r) => { r.checked = r.value === ""; });
+      }
       if (!desktop.matches) return;
       if (e.target.matches("input[type=checkbox], input[type=radio], select")) filtersForm.requestSubmit();
     });

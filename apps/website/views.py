@@ -108,6 +108,14 @@ TYPE_GROUPS = [
     ("Terrenos e rurais", "tree", ["terreno", "rural"]),
     ("Comercial", "shop", ["comercial", "sala", "galpao"]),
 ]
+TYPE_ICONS = {
+    "apartamento": "building", "casa": "house", "casa_condominio": "houses", "sobrado": "house-up",
+    "cobertura": "buildings", "terreno": "bounding-box", "rural": "tree", "comercial": "shop",
+    "sala": "briefcase", "galpao": "box-seam",
+}
+TYPE_SHORT = {"casa_condominio": "Condomínio", "comercial": "Loja / prédio", "sala": "Sala", "rural": "Chácara"}
+AREA_PRESETS = [("Até 70 m²", "", "70"), ("70 a 150 m²", "70", "150"), ("150 a 300 m²", "150", "300"),
+                ("Acima de 300 m²", "300", "")]
 PRICE_PRESETS = {
     "venda": [("Até 300 mil", "", "300000"), ("300 a 600 mil", "300000", "600000"),
               ("600 mil a 1 mi", "600000", "1000000"), ("Acima de 1 mi", "1000000", "")],
@@ -168,7 +176,8 @@ def _search_menu(request) -> dict:
 
     selected_types = set(g.getlist("tipo"))
     type_groups = [{"label": label, "icon": icon,
-                    "types": [(t, labels[t]) for t in keys if t in labels]} for label, icon, keys in TYPE_GROUPS]
+                    "types": [(t, TYPE_SHORT.get(t, labels[t]), TYPE_ICONS.get(t, "house")) for t in keys if t in labels]}
+                   for label, icon, keys in TYPE_GROUPS]
     counts = {
         "tipo": len(selected_types),
         "local": int(bool(g.get("cidade"))) + int(bool(g.get("bairro"))),
@@ -184,6 +193,7 @@ def _search_menu(request) -> dict:
         "price_presets": PRICE_PRESETS.get(g.get("finalidade") or "venda"),
         "group_counts": counts,
         "room_options": ["1", "2", "3", "4"],
+        "area_presets": AREA_PRESETS,
     }
 
 

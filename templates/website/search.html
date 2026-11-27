@@ -55,7 +55,6 @@
             <form id="filtersForm" class="filters-menu" method="get" action="{% url 'website:search' %}">
               <input type="hidden" name="q" value="{{ request.GET.q }}">
               <input type="hidden" name="finalidade" value="{{ request.GET.finalidade }}">
-              <input type="hidden" name="cidade" value="{{ request.GET.cidade }}">
               <input type="hidden" name="ordenar" value="{{ request.GET.ordenar }}">
 
               {# 1. Tipo #}
@@ -63,11 +62,9 @@
                 <summary><span><i class="bi bi-buildings"></i>Tipo de imóvel</span>{% if group_counts.tipo %}<b class="fbadge">{{ group_counts.tipo }}</b>{% endif %}</summary>
                 <div class="fgroup-body">
                   {% for grp in type_groups %}
-                  <div class="ftype-group">
-                    <span class="ftype-label"><i class="bi bi-{{ grp.icon }}"></i>{{ grp.label }}</span>
-                    <div class="chip-group">
-                      {% for v, l in grp.types %}<input type="checkbox" name="tipo" id="t-{{ v }}" value="{{ v }}" {% if v in selected_types %}checked{% endif %}><label for="t-{{ v }}">{{ l }}</label>{% endfor %}
-                    </div>
+                  <span class="ftype-label">{{ grp.label }}</span>
+                  <div class="tile-grid">
+                    {% for v, l, icon in grp.types %}<input type="checkbox" name="tipo" id="t-{{ v }}" value="{{ v }}" {% if v in selected_types %}checked{% endif %}><label class="tile" for="t-{{ v }}"><i class="bi bi-{{ icon }}"></i><span>{{ l }}</span></label>{% endfor %}
                   </div>
                   {% endfor %}
                 </div>
@@ -75,16 +72,21 @@
 
               {# 2. Localização #}
               <details class="fgroup" open>
-                <summary><span><i class="bi bi-geo-alt"></i>Bairro</span>{% if group_counts.local %}<b class="fbadge">{{ group_counts.local }}</b>{% endif %}</summary>
+                <summary><span><i class="bi bi-geo-alt"></i>Localização</span>{% if group_counts.local %}<b class="fbadge">{{ group_counts.local }}</b>{% endif %}</summary>
                 <div class="fgroup-body">
+                  <span class="ftype-label">Cidade</span>
+                  <div class="btn-choices">
+                    <input type="radio" name="cidade" id="c-all" value="" {% if not request.GET.cidade %}checked{% endif %}><label for="c-all">Todas</label>
+                    {% for c in cities %}<input type="radio" name="cidade" id="cid-{{ forloop.counter }}" value="{{ c }}" {% if request.GET.cidade == c %}checked{% endif %}><label for="cid-{{ forloop.counter }}">{{ c }}</label>{% endfor %}
+                  </div>
                   {% if neighborhoods %}
-                  <select class="form-select" name="bairro" aria-label="Bairro">
-                    <option value="">Todos os bairros de {{ request.GET.cidade }}</option>
-                    {% for n in neighborhoods %}<option value="{{ n }}" {% if request.GET.bairro == n %}selected{% endif %}>{{ n }}</option>{% endfor %}
-                  </select>
+                  <span class="ftype-label">Bairro</span>
+                  <div class="btn-choices">
+                    <input type="radio" name="bairro" id="bai-all" value="" {% if not request.GET.bairro %}checked{% endif %}><label for="bai-all">Todos</label>
+                    {% for n in neighborhoods %}<input type="radio" name="bairro" id="bai-{{ forloop.counter }}" value="{{ n }}" {% if request.GET.bairro == n %}checked{% endif %}><label for="bai-{{ forloop.counter }}">{{ n }}</label>{% endfor %}
+                  </div>
                   {% else %}
-                  <input class="form-control" name="bairro" value="{{ request.GET.bairro }}" placeholder="Ex.: Cambuí, Taquaral" aria-label="Bairros">
-                  <div class="form-text">Escolha a cidade acima para ver a lista de bairros.</div>
+                  <p class="form-text mb-0 mt-2"><i class="bi bi-info-circle me-1"></i>Escolha uma cidade para ver os bairros.</p>
                   {% endif %}
                 </div>
               </details>
@@ -129,7 +131,10 @@
               <details class="fgroup" {% if group_counts.area %}open{% endif %}>
                 <summary><span><i class="bi bi-arrows-angle-expand"></i>Área total</span>{% if group_counts.area %}<b class="fbadge">1</b>{% endif %}</summary>
                 <div class="fgroup-body">
-                  <div class="row g-2">
+                  <div class="price-presets mb-1">
+                    {% for label, lo, hi in area_presets %}<button type="button" class="preset area-preset {% if request.GET.area_min == lo and request.GET.area_max == hi %}active{% endif %}" data-min="{{ lo }}" data-max="{{ hi }}">{{ label }}</button>{% endfor %}
+                  </div>
+                  <div class="row g-2 mt-1">
                     <div class="col-6"><label class="form-label small" for="f-amin">Mínima (m²)</label><input class="form-control" id="f-amin" type="number" min="0" inputmode="numeric" name="area_min" value="{{ request.GET.area_min }}" placeholder="0"></div>
                     <div class="col-6"><label class="form-label small" for="f-amax">Máxima (m²)</label><input class="form-control" id="f-amax" type="number" min="0" inputmode="numeric" name="area_max" value="{{ request.GET.area_max }}" placeholder="Sem limite"></div>
                   </div>
@@ -140,13 +145,13 @@
               <details class="fgroup" {% if group_counts.extras %}open{% endif %}>
                 <summary><span><i class="bi bi-stars"></i>Diferenciais e lazer</span>{% if group_counts.extras %}<b class="fbadge">{{ group_counts.extras }}</b>{% endif %}</summary>
                 <div class="fgroup-body">
-                  <div class="chip-group mb-2">
+                  <div class="btn-choices mb-2">
                     <input type="checkbox" name="piscina" id="f-piscina" value="1" {% if request.GET.piscina %}checked{% endif %}><label for="f-piscina"><i class="bi bi-water me-1"></i>Piscina</label>
                     <input type="checkbox" name="suite" id="f-suite" value="1" {% if request.GET.suite %}checked{% endif %}><label for="f-suite"><i class="bi bi-door-open me-1"></i>Com suíte</label>
                     <input type="checkbox" name="mobiliado" id="f-mob" value="1" {% if request.GET.mobiliado %}checked{% endif %}><label for="f-mob"><i class="bi bi-lamp me-1"></i>Mobiliado</label>
                   </div>
                   {% if features %}
-                  <div class="chip-group">
+                  <div class="btn-choices">
                     {% for f in features %}<input type="checkbox" name="caracteristicas" id="c-{{ f.slug }}" value="{{ f.slug }}" {% if f.slug in selected_features %}checked{% endif %}><label for="c-{{ f.slug }}">{{ f.name }}</label>{% endfor %}
                   </div>
                   {% endif %}
@@ -165,13 +170,10 @@
       <div class="col-lg-9">
         <div class="results-bar">
           <p class="mb-0"><strong>{{ total }}</strong> imóve{{ total|pluralize:"l encontrado,is encontrados" }}</p>
-          <form method="get" class="d-flex align-items-center gap-2">
-            {% for key, values in request.GET.lists %}{% if key != 'ordenar' and key != 'page' %}{% for v in values %}<input type="hidden" name="{{ key }}" value="{{ v }}">{% endfor %}{% endif %}{% endfor %}
-            <label for="ordenar" class="small text-muted text-nowrap"><i class="bi bi-sort-down me-1"></i>Ordenar</label>
-            <select id="ordenar" name="ordenar" class="form-select form-select-sm" data-autosubmit>
-              {% for v, l in orderings %}<option value="{{ v }}" {% if request.GET.ordenar == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
-            </select>
-          </form>
+          <div class="sort-pills" role="group" aria-label="Ordenar">
+            <span class="small text-muted me-1 d-none d-sm-inline"><i class="bi bi-sort-down me-1"></i>Ordenar:</span>
+            {% for v, l in orderings %}<a class="sort-pill {% if request.GET.ordenar == v or not request.GET.ordenar and forloop.first %}active{% endif %}" href="?{% query_transform ordenar=v page='' %}">{{ l }}</a>{% endfor %}
+          </div>
         </div>
         {% include "website/partials/results.html" %}
       </div>
